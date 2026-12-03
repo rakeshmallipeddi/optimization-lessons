@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Linear Programming Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slide-container {
+            background: white;
+            width: 100%;
+            max-width: 1100px;
+            min-height: 650px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 50px;
+            min-height: 650px;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .slide h1 {
+            color: #1e3c72;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #2a5298;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            color: #2a5298;
+            font-size: 1.6rem;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .slide h3 {
+            color: #1e3c72;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .problem-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 5px solid #2a5298;
+        }
+
+        .input-section {
+            background: #fff9e6;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #ff9800;
+        }
+
+        .question {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .question label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .question input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s;
+        }
+
+        .question input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .question input.correct {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .question input.incorrect {
+            border-color: #f44336;
+            background: #fef5f5;
+        }
+
+        .hint {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .check-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .check-btn:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.success {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .feedback.partial {
+            background: #fff9e6;
+            border-left: 5px solid #ff9800;
+            color: #f57c00;
+        }
+
+        .feedback.error {
+            background: #fef5f5;
+            border-left: 5px solid #f44336;
+            color: #c62828;
+        }
+
+        .solution-box {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #4caf50;
+        }
+
+        .highlight {
+            background: #fff176;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .navigation {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 50px;
+        }
+
+        .nav-btn {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #2a5298;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: #4caf50;
+            transition: width 0.3s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #2a5298;
+            color: white;
+        }
+
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 2.8rem;
+            border: none;
+        }
+
+        .title-slide p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 20px;
+        }
+
+        ul {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .score-display {
+            background: #2a5298;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+
+        .formula-display {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.05rem;
+        }
+
+        .correct-answer {
+            color: #2e7d32;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        :root { --accent: #2a5298; --accent-dark: #1e3c72; --accent-soft: #e8eef8; }
+
+        /* ===== Guided-lesson additions ===== */
+        .slide { padding-top: 66px; padding-bottom: 120px; }
+        .title-slide:not(.active) { display: none; }   /* the title used to stay visible above every slide */
+
+        .home-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: var(--accent-soft);
+            z-index: 2;
+        }
+        .home-link:hover { background: var(--accent); color: white; }
+
+        .mode-switch {
+            margin-top: 30px;
+            display: inline-flex;
+            border: 2px solid var(--accent);
+            border-radius: 30px;
+            overflow: hidden;
+        }
+        .mode-switch button {
+            border: none;
+            background: white;
+            color: var(--accent);
+            padding: 12px 22px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .mode-switch button.on { background: var(--accent); color: white; }
+        .mode-note { font-size: 0.95rem !important; color: #666; margin-top: 12px !important; max-width: 620px; }
+
+        .learn-badge, .new-idea {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0 8px 8px 0;
+        }
+        .learn-badge { background: var(--accent); color: white; }
+        .new-idea { background: #fff3e0; color: #b45309; }
+
+        /* primer */
+        .recipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+        .recipe-step { background: #f8f9fa; border-radius: 12px; padding: 16px; border-top: 5px solid var(--accent); }
+        .recipe-step .num {
+            display: inline-flex; width: 30px; height: 30px; border-radius: 50%;
+            background: var(--accent); color: white; align-items: center; justify-content: center;
+            font-weight: 700; margin-bottom: 8px;
+        }
+        .recipe-step h3 { margin: 0 0 6px 0; font-size: 1.05rem; }
+        .recipe-step p { font-size: 0.92rem; color: #444; line-height: 1.5; }
+        .recipe-step .becomes { margin-top: 8px; font-weight: 600; color: var(--accent-dark); font-size: 0.92rem; }
+
+        .pattern-table td, .pattern-table th { vertical-align: top; }
+        .pattern-table td.m { font-family: 'Courier New', monospace; font-weight: 700; color: var(--accent-dark); white-space: nowrap; }
+
+        /* anatomy of an expression */
+        .anatomy { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 12px 0 4px; }
+        .an-part { border-radius: 10px; padding: 10px 14px; text-align: center; }
+        .an-math { font-family: 'Courier New', monospace; font-size: 1.2rem; font-weight: 700; }
+        .an-cap { font-size: 0.8rem; margin-top: 4px; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .an-part.lhs { background: #e3f2fd; color: #0d47a1; }
+        .an-part.rel { background: #fff3e0; color: #b45309; }
+        .an-part.rhs { background: #e8f5e9; color: #1b5e20; }
+        .an-part.sense { background: #f3e5f5; color: #6a1b9a; }
+        .an-part.whole { background: #e3f2fd; color: #0d47a1; text-align: left; }
+        .alt-form { font-size: 0.9rem; color: #555; margin-top: 6px; }
+        .alt-form code { font-family: 'Courier New', monospace; font-weight: 700; color: #333; }
+
+        /* drill */
+        .drill { background: #f8f9fa; border-radius: 12px; padding: 18px 20px; margin-top: 18px; border-left: 5px solid #ff9800; }
+        .drill h3 { margin-top: 0; }
+        .drill-prompt { font-size: 1.1rem; margin: 10px 0 12px; color: #222; }
+        .drill-count { font-size: 0.85rem; color: #666; }
+        .drill-done { font-weight: 600; color: #2e7d32; margin-top: 8px; }
+
+        .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+        .opt {
+            border: 2px solid #cfd8dc; background: white; border-radius: 8px;
+            padding: 10px 16px; font-size: 0.98rem; cursor: pointer; font-family: inherit;
+            text-align: left; color: #222; transition: all 0.15s ease;
+        }
+        .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+        .opt.mono { font-family: 'Courier New', monospace; font-weight: 700; }
+        .opt.right { border-color: #4caf50; background: #f1f8f4; color: #1b5e20; }
+        .opt.wrong { border-color: #f44336; background: #fef5f5; color: #b71c1c; opacity: 0.8; }
+        .opt:disabled { cursor: default; }
+        .ask-fb { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; line-height: 1.5; display: none; }
+        .ask-fb.good { display: block; background: #e8f5e9; color: #1b5e20; }
+        .ask-fb.bad { display: block; background: #fef5f5; color: #b71c1c; }
+        .link-btn { background: none; border: none; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 0.9rem; font-family: inherit; padding: 0; margin-top: 8px; }
+
+        /* learn slide */
+        .recap { margin: 6px 0 16px; background: #f8f9fa; border-radius: 10px; border-left: 5px solid var(--accent); }
+        .recap summary { cursor: pointer; padding: 10px 16px; font-weight: 600; color: var(--accent-dark); }
+        .recap-body { padding: 0 18px 14px; font-size: 0.95rem; }
+        .recap-body h3 { display: none; }
+
+        .learn-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+        .piece-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .piece-tab {
+            border: 2px solid #cfd8dc; background: white; border-radius: 20px; padding: 6px 13px;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #546e7a; font-family: inherit;
+        }
+        .piece-tab.current { border-color: var(--accent); background: var(--accent); color: white; }
+        .piece-tab.done:not(.current) { border-color: #4caf50; color: #2e7d32; background: #f1f8f4; }
+
+        .piece-card { border: 2px solid #e0e0e0; border-radius: 14px; padding: 20px 22px; }
+        .piece-step { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #78909c; }
+        .piece-card h2 { margin: 4px 0 6px; font-size: 1.35rem; }
+        .sub { margin-top: 16px; }
+        .sub-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+        .sub p { line-height: 1.6; color: #333; }
+        .sub blockquote {
+            background: #fffde7; border-left: 4px solid #fbc02d; padding: 10px 14px; border-radius: 6px;
+            color: #444; line-height: 1.55; font-size: 0.97rem;
+        }
+        .sub.locked { display: none; }
+        .term-table { margin: 10px 0 0; font-size: 0.92rem; }
+        .term-table th { background: #eceff1; color: #37474f; padding: 7px 10px; }
+        .term-table td { padding: 7px 10px; }
+        .term-table td.t { font-family: 'Courier New', monospace; font-weight: 700; color: #0d47a1; white-space: nowrap; }
+        .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+        .case { border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; background: #f8f9fa; border: 1px solid #e0e0e0; line-height: 1.5; }
+        .case b { font-family: 'Courier New', monospace; }
+        .case.no { background: #fef5f5; border-color: #ffcdd2; }
+        .case.yes { background: #f1f8f4; border-color: #c8e6c9; }
+        .q { font-weight: 600; margin-bottom: 10px; }
+        .piece-nav { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+        .piece-nav button {
+            border: none; border-radius: 8px; padding: 10px 20px; font-weight: 600; font-size: 0.95rem;
+            cursor: pointer; font-family: inherit; background: #eceff1; color: #37474f;
+        }
+        .piece-nav button.primary { background: #ff9800; color: white; }
+        .piece-nav button.primary:hover { background: #f57c00; }
+        .piece-nav button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .model-panel { background: #263238; color: #eceff1; border-radius: 14px; padding: 16px 18px; position: sticky; top: 10px; }
+        .model-panel h3 { color: #fff; margin: 0 0 4px; font-size: 1rem; }
+        .model-panel .mp-sub { font-size: 0.8rem; color: #90a4ae; margin-bottom: 10px; }
+        .model-line { font-family: 'Courier New', monospace; font-size: 0.86rem; padding: 6px 0; border-bottom: 1px dashed #455a64; line-height: 1.45; word-break: break-word; }
+        .model-line:last-child { border-bottom: none; }
+        .model-line .ml-tag { display: block; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 0.72rem; color: #90a4ae; text-transform: uppercase; letter-spacing: 0.04em; }
+        .model-line.todo { color: #607d8b; font-style: italic; }
+        .model-line.fresh { animation: flash 1.2s ease; }
+        @keyframes flash { from { background: #4caf50; } to { background: transparent; } }
+
+        /* plan tester */
+        .plan-inputs { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+        .plan-inputs label { font-size: 0.85rem; color: #444; display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+        .plan-inputs input { width: 120px; padding: 8px; border: 2px solid #ddd; border-radius: 6px; font-size: 1rem; font-family: 'Courier New', monospace; }
+        .plan-inputs input:focus { outline: none; border-color: var(--accent); }
+        .plan-table { font-size: 0.9rem; }
+        .plan-table th { background: #eceff1; color: #37474f; }
+        .plan-table td.num { font-family: 'Courier New', monospace; text-align: right; white-space: nowrap; }
+        .plan-table tr.bad td { background: #fef5f5; color: #b71c1c; }
+        .plan-table tr.ok td.st { color: #2e7d32; font-weight: 700; }
+        .plan-table tr.bad td.st { font-weight: 700; }
+        .plan-verdict { margin-top: 12px; padding: 12px 16px; border-radius: 10px; font-size: 1rem; line-height: 1.5; }
+        .plan-verdict.ok { background: #e8f5e9; color: #1b5e20; }
+        .plan-verdict.bad { background: #fef5f5; color: #b71c1c; }
+        .plan-verdict.best { background: #fff8e1; color: #8d6e00; }
+        .plan-actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .plan-actions button { border: 2px solid var(--accent); background: white; color: var(--accent); border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .plan-actions button:hover { background: var(--accent); color: white; }
+
+        /* per-answer feedback on the practice slides */
+        .field-fb { margin-top: 8px; font-size: 0.92rem; line-height: 1.5; display: none; }
+        .field-fb.good { display: block; color: #2e7d32; font-weight: 600; }
+        .field-fb.bad { display: block; color: #b71c1c; }
+        .field-fb .how-btn {
+            margin-left: 8px; border: 1px solid var(--accent); background: white; color: var(--accent);
+            border-radius: 14px; padding: 2px 10px; font-size: 0.82rem; cursor: pointer; font-family: inherit; font-weight: 600;
+        }
+        .field-fb .how-btn:hover { background: var(--accent); color: white; }
+        .format-tip { font-size: 0.88rem; color: #666; margin-bottom: 6px; }
+        .format-tip code { font-family: 'Courier New', monospace; background: #fff; padding: 1px 5px; border-radius: 4px; border: 1px solid #e0e0e0; }
+        .verify-note { font-size: 0.9rem; color: #555; margin-top: 10px; line-height: 1.5; }
+
+        @media (max-width: 900px) {
+            .learn-layout { grid-template-columns: 1fr; }
+            .model-panel { position: static; }
+            .recipe { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .slide { padding: 60px 20px 120px; }
+            .navigation { padding: 0 20px; }
+            .slide h1 { font-size: 1.6rem; }
+            .recipe { grid-template-columns: 1fr; }
+            .piece-card { padding: 16px; }
+            table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <a class="home-link" href="index.html">← All lessons</a>
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">16</span>
+        </div>
+
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <h1>Interactive Linear Programming Practice</h1>
+            <p>5 problems: learn how each model is built, then build it yourself</p>
+            <p style="margin-top: 30px; font-size: 1rem;">Solve each problem step-by-step and receive instant feedback!</p>
+            <div class="mode-switch"><button type="button" data-mode="learn">🎓 Learn, then practice</button><button type="button" data-mode="practice">✏️ Practice only</button></div>
+            <p class="mode-note" id="modeNote"></p>
+            <p style="margin-top: 20px; font-size: 0.9rem; color: #999;">Use arrow keys or buttons to navigate</p>
+        </div>
+
+        <!-- Primer 1: the four questions -->
+        <div class="slide learn-slide">
+            <h1>How to Turn a Story into a Model</h1>
+            <span class="learn-badge">🎓 Start here</span>
+            <p style="line-height: 1.6; margin-top: 6px;">Every model in this lesson, however long the story, is built by answering the same four questions in the same order.</p>
+            <div class="recipe">
+                <div class="recipe-step"><span class="num">1</span><h3>What can I decide?</h3><p>Find the quantities you are free to choose. Give each one a symbol and a unit.</p><div class="becomes">→ Decision variables</div></div>
+                <div class="recipe-step"><span class="num">2</span><h3>What am I trying to achieve?</h3><p>Find the one number that makes a plan better or worse, and whether you want it large or small.</p><div class="becomes">→ Objective function</div></div>
+                <div class="recipe-step"><span class="num">3</span><h3>What limits me?</h3><p>Find every resource, requirement and rule. Each one becomes its own line.</p><div class="becomes">→ Constraints</div></div>
+                <div class="recipe-step"><span class="num">4</span><h3>What values make sense?</h3><p>Rule out values that are impossible in real life, such as negative production.</p><div class="becomes">→ Non-negativity</div></div>
+            </div>
+            <h2>The anatomy of a constraint</h2>
+            <p style="line-height: 1.6;">Objectives and constraints are made from the same brick: <strong>(a number per unit) × (a variable)</strong>, added up. A constraint then compares that total with a limit.</p>
+            <div class="anatomy" style="margin-top: 14px;">
+                <div class="an-part lhs"><div class="an-math">2x₁ + 4x₂ + 3x₃</div><div class="an-cap">what the plan uses<br>(2 hours per chair × chairs, and so on)</div></div>
+                <div class="an-part rel"><div class="an-math">≤</div><div class="an-cap">how the two<br>sides compare</div></div>
+                <div class="an-part rhs"><div class="an-math">100</div><div class="an-cap">what is available<br>(hours on the machine)</div></div>
+            </div>
+            <p class="verify-note">In each example you first build the model piece by piece with guidance, then test plans against it, then write it yourself from a blank page.</p>
+        </div>
+
+        <!-- Primer 2: words to symbols -->
+        <div class="slide learn-slide">
+            <h1>From Words to Symbols</h1>
+            <span class="learn-badge">🎓 Start here</span>
+            <p style="line-height: 1.6; margin-top: 6px;">The left side of a constraint is arithmetic. The symbol in the middle is reading comprehension: it comes from the wording of the problem.</p>
+            <table class="pattern-table">
+                <tr><th>Words in the problem</th><th>Symbol</th><th>Example</th></tr>
+                <tr><td>at most, no more than, maximum, available, capacity, budget, limit</td><td class="m">≤</td><td>hours used ≤ 100</td></tr>
+                <tr><td>at least, no less than, minimum, required, must supply</td><td class="m">≥</td><td>calories supplied ≥ 2000</td></tr>
+                <tr><td>exactly, equal to, all of, must total</td><td class="m">=</td><td>dollars invested = 100,000</td></tr>
+                <tr><td><i>(usually unstated)</i> quantities cannot be negative</td><td class="m">≥ 0</td><td>x₁, x₂, x₃ ≥ 0</td></tr>
+            </table>
+            <p class="verify-note"><strong>Not sure which symbol?</strong> Ask what a lazy solver would do with it. If your symbol lets a profit-maximizer use unlimited resources, or lets a cost-minimizer do nothing at all, it points the wrong way.</p>
+            <div class="drill" data-drill="signs"></div>
+        </div>
+
+
+        <!-- Example 1: Problem Statement -->
+        <div class="slide">
+            <h1>Example 1: Production Planning</h1>
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>A furniture company manufactures three types of products: chairs, tables, and desks. Each product requires time on three machines:</p>
+                <ul>
+                    <li><strong>Cutting machine:</strong> Chairs need 2 hours, tables need 4 hours, desks need 3 hours</li>
+                    <li><strong>Assembly machine:</strong> Chairs need 3 hours, tables need 2 hours, desks need 5 hours</li>
+                    <li><strong>Finishing machine:</strong> Chairs need 1 hour, tables need 3 hours, desks need 2 hours</li>
+                </ul>
+                <p style="margin-top: 15px;">Available time per week: Cutting (100 hrs), Assembly (120 hrs), Finishing (80 hrs)</p>
+                <p style="margin-top: 10px;">Profit per unit: Chairs ($50), Tables ($80), Desks ($100)</p>
+                <p style="margin-top: 10px;"><strong>Objective:</strong> Maximize total weekly profit</p>
+                <p style="margin-top: 15px;"><strong>Decision Variables:</strong></p>
+                <p>x₁ = number of chairs, x₂ = number of tables, x₃ = number of desks</p>
+            </div>
+        </div>
+
+        <!-- Example 1: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="1"></div>
+
+        <!-- Example 1: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 1: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function (use x1, x2, x3):</label>
+                    <input type="text" id="ex1_obj" placeholder="">
+                    <div class="hint">Format: ax1 + bx2 + cx3 (enter coefficients and variables)</div>
+                </div>
+
+                <div class="question">
+                    <label>2. Cutting Machine Constraint:</label>
+                    <input type="text" id="ex1_c1" placeholder="">
+                    <div class="hint">Consider hours needed per product and total available time</div>
+                </div>
+
+                <div class="question">
+                    <label>3. Assembly Machine Constraint:</label>
+                    <input type="text" id="ex1_c2" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>4. Finishing Machine Constraint:</label>
+                    <input type="text" id="ex1_c3" placeholder="">
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(1)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback1"></div>
+            </div>
+        </div>
+
+        <!-- Example 1: Solution -->
+        <div class="slide">
+            <h1>Example 1: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Maximize Z = 50x₁ + 80x₂ + 100x₃<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → We want to maximize profit. Each chair earns $50, each table $80, and each desk $100.
+                    </div>
+                    <br>
+                    
+                    <strong>Constraints:</strong><br>
+                    2x₁ + 4x₂ + 3x₃ ≤ 100  (Cutting time)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Each chair needs 2 hours, table needs 4 hours, desk needs 3 hours on cutting machine. Total available time is 100 hours.
+                    </div><br>
+                    
+                    3x₁ + 2x₂ + 5x₃ ≤ 120  (Assembly time)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Each chair needs 3 hours, table needs 2 hours, desk needs 5 hours on assembly machine. Total available time is 120 hours.
+                    </div><br>
+                    
+                    x₁ + 3x₂ + 2x₃ ≤ 80   (Finishing time)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Each chair needs 1 hour, table needs 3 hours, desk needs 2 hours on finishing machine. Total available time is 80 hours.
+                    </div><br>
+                    
+                    x₁, x₂, x₃ ≥ 0        (Non-negativity)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Cannot produce negative quantities of products.
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <p><span class="highlight">x₁ = 0 chairs</span>, <span class="highlight">x₂ = 10 tables</span>, <span class="highlight">x₃ = 20 desks</span></p>
+                <p style="margin-top: 10px;"><strong>Maximum Profit:</strong> <span class="highlight">Z = $2,800</span></p>
+                <p class="verify-note"><strong>Check it:</strong> cutting 4(10) + 3(20) = 100 of 100 hours; assembly 2(10) + 5(20) = 120 of 120; finishing 3(10) + 2(20) = 70 of 80. Cutting and assembly are fully used, so they are what holds profit back. At these profits chairs are not worth their machine time, so the best plan makes none.</p>
+            </div>
+        </div>
+
+        <!-- Example 2: Problem Statement -->
+        <div class="slide">
+            <h1>Example 2: Diet Problem</h1>
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>A nutritionist wants to design a minimum-cost diet using four foods (A, B, C, D):</p>
+                
+                <table>
+                    <tr>
+                        <th>Food</th>
+                        <th>Calories/unit</th>
+                        <th>Protein (g)/unit</th>
+                        <th>Vitamins (mg)/unit</th>
+                        <th>Cost/unit</th>
+                    </tr>
+                    <tr><td>A</td><td>400</td><td>20</td><td>50</td><td>$2</td></tr>
+                    <tr><td>B</td><td>300</td><td>25</td><td>30</td><td>$3</td></tr>
+                    <tr><td>C</td><td>500</td><td>15</td><td>40</td><td>$2.50</td></tr>
+                    <tr><td>D</td><td>200</td><td>30</td><td>60</td><td>$4</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>Requirements:</strong> At least 2000 calories, 100g protein, 200mg vitamins</p>
+                <p><strong>Decision Variables:</strong> x₁, x₂, x₃, x₄ = units of foods A, B, C, D</p>
+            </div>
+        </div>
+
+        <!-- Example 2: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="2"></div>
+
+        <!-- Example 2: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 2: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function (minimize cost):</label>
+                    <input type="text" id="ex2_obj" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>2. Calorie Constraint (minimum 2000):</label>
+                    <input type="text" id="ex2_c1" placeholder="">
+                    <div class="hint">Use >= for minimum requirements</div>
+                </div>
+
+                <div class="question">
+                    <label>3. Protein Constraint (minimum 100g):</label>
+                    <input type="text" id="ex2_c2" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>4. Vitamin Constraint (minimum 200mg):</label>
+                    <input type="text" id="ex2_c3" placeholder="">
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(2)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback2"></div>
+            </div>
+        </div>
+
+        <!-- Example 2: Solution -->
+        <div class="slide">
+            <h1>Example 2: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Minimize Z = 2x₁ + 3x₂ + 2.5x₃ + 4x₄<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → We want to minimize total cost. Food A costs $2/unit, B costs $3/unit, C costs $2.50/unit, and D costs $4/unit.
+                    </div>
+                    <br>
+                    
+                    <strong>Constraints:</strong><br>
+                    400x₁ + 300x₂ + 500x₃ + 200x₄ ≥ 2000  (Calories)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Food A has 400 cal/unit, B has 300 cal/unit, C has 500 cal/unit, D has 200 cal/unit. Need at least 2000 calories total. Use ≥ because it's a minimum requirement.
+                    </div><br>
+                    
+                    20x₁ + 25x₂ + 15x₃ + 30x₄ ≥ 100    (Protein)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Food A has 20g protein/unit, B has 25g/unit, C has 15g/unit, D has 30g/unit. Need at least 100g total.
+                    </div><br>
+                    
+                    50x₁ + 30x₂ + 40x₃ + 60x₄ ≥ 200    (Vitamins)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Food A has 50mg vitamins/unit, B has 30mg/unit, C has 40mg/unit, D has 60mg/unit. Need at least 200mg total.
+                    </div><br>
+                    
+                    x₁, x₂, x₃, x₄ ≥ 0<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Cannot consume negative quantities of food.
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <p><span class="highlight">x₁ = 5 units of A</span>, <span class="highlight">x₂ = 0 units of B</span></p>
+                <p><span class="highlight">x₃ = 0 units of C</span>, <span class="highlight">x₄ = 0 units of D</span></p>
+                <p style="margin-top: 10px;"><strong>Minimum Cost:</strong> <span class="highlight">Z = $10.00</span></p>
+                <p class="verify-note"><strong>Check it:</strong> calories 400(5) = 2000 (exactly the requirement); protein 20(5) = 100 (exactly); vitamins 50(5) = 250 ≥ 200. No other food beats A on calories per dollar or protein per dollar, so the cheapest diet uses A alone.</p>
+            </div>
+        </div>
+
+        <!-- Example 3: Problem Statement -->
+        <div class="slide">
+            <h1>Example 3: Investment Portfolio</h1>
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>An investor has $100,000 to invest in three stocks:</p>
+                <ul>
+                    <li><strong>Stock S₁:</strong> Expected return 8%, Risk level 3</li>
+                    <li><strong>Stock S₂:</strong> Expected return 12%, Risk level 5</li>
+                    <li><strong>Stock S₃:</strong> Expected return 15%, Risk level 8</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>Constraints:</strong></p>
+                <ul>
+                    <li>Total investment must equal $100,000</li>
+                    <li>Maximum 50% ($50,000) in any single stock</li>
+                    <li>Average risk: (3x₁ + 5x₂ + 8x₃) / 100,000 ≤ 5.5</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>Decision Variables:</strong> x₁, x₂, x₃ = amount invested in S₁, S₂, S₃</p>
+                <p style="margin-top: 10px;"><strong>Objective:</strong> Maximize total expected return</p>
+            </div>
+        </div>
+
+        <!-- Example 3: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="3"></div>
+
+        <!-- Example 3: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 3: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function (maximize return):</label>
+                    <input type="text" id="ex3_obj" placeholder="">
+                    <div class="hint">Use decimal form for percentages (8% = 0.08)</div>
+                </div>
+
+                <div class="question">
+                    <label>2. Total Investment Constraint:</label>
+                    <input type="text" id="ex3_c1" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>3. Risk Constraint (simplified to avoid division):</label>
+                    <input type="text" id="ex3_c2" placeholder="">
+                    <div class="hint">Multiply both sides by 100,000 to eliminate division</div>
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(3)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback3"></div>
+            </div>
+        </div>
+
+        <!-- Example 3: Solution -->
+        <div class="slide">
+            <h1>Example 3: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Maximize Z = 0.08x₁ + 0.12x₂ + 0.15x₃<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → We want to maximize expected return. S₁ returns 8% (0.08), S₂ returns 12% (0.12), S₃ returns 15% (0.15).
+                    </div>
+                    <br>
+                    
+                    <strong>Constraints:</strong><br>
+                    x₁ + x₂ + x₃ = 100,000        (Total investment)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → The sum of all investments must equal exactly $100,000. Use = because we must invest all the money.
+                    </div><br>
+                    
+                    x₁ ≤ 50,000                   (Max 50% in S₁)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Cannot invest more than $50,000 (50% of total) in Stock S₁ to diversify risk.
+                    </div><br>
+                    
+                    x₂ ≤ 50,000                   (Max 50% in S₂)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Cannot invest more than $50,000 (50% of total) in Stock S₂ to diversify risk.
+                    </div><br>
+                    
+                    x₃ ≤ 50,000                   (Max 50% in S₃)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Cannot invest more than $50,000 (50% of total) in Stock S₃ to diversify risk.
+                    </div><br>
+                    
+                    3x₁ + 5x₂ + 8x₃ ≤ 550,000     (Risk constraint)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Average risk = (3x₁ + 5x₂ + 8x₃)/100,000 ≤ 5.5. Multiplying both sides by 100,000 gives 3x₁ + 5x₂ + 8x₃ ≤ 550,000.
+                    </div><br>
+                    
+                    x₁, x₂, x₃ ≥ 0                (Non-negativity)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Cannot invest negative amounts.
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <p><span class="highlight">x₁ = $20,000 in S₁</span>, <span class="highlight">x₂ = $50,000 in S₂</span>, <span class="highlight">x₃ = $30,000 in S₃</span></p>
+                <p style="margin-top: 10px;"><strong>Maximum Expected Return:</strong> <span class="highlight">Z = $12,100</span></p>
+                <p class="verify-note"><strong>Check it:</strong> total 20,000 + 50,000 + 30,000 = 100,000; risk 3(20,000) + 5(50,000) + 8(30,000) = 550,000 (exactly at the limit); S₂ is at its 50% cap. Return 1,600 + 6,000 + 4,500 = $12,100.</p>
+            </div>
+        </div>
+
+        <!-- Example 4: Problem Statement -->
+        <div class="slide">
+            <h1>Example 4: Transportation Problem</h1>
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>A company can use 4 transportation modes to ship 600 units:</p>
+                <ul>
+                    <li><strong>Truck:</strong> Cost $5/unit, capacity 200 units, time 2 days</li>
+                    <li><strong>Train:</strong> Cost $3/unit, capacity 300 units, time 4 days</li>
+                    <li><strong>Air:</strong> Cost $15/unit, capacity 100 units, time 1 day</li>
+                    <li><strong>Ship:</strong> Cost $2/unit, capacity 500 units, time 7 days</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>Constraints:</strong></p>
+                <ul>
+                    <li>Must ship exactly 600 units total</li>
+                    <li>At least 30% (180 units) must arrive within 2 days</li>
+                    <li>Budget limit: $4,000</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>Decision Variables:</strong> x₁, x₂, x₃, x₄ = units by truck, train, air, ship</p>
+                <p style="margin-top: 10px;"><strong>Objective:</strong> Minimize total shipping time (days × units)</p>
+            </div>
+        </div>
+
+        <!-- Example 4: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="4"></div>
+
+        <!-- Example 4: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 4: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function (minimize total time):</label>
+                    <input type="text" id="ex4_obj" placeholder="">
+                    <div class="hint">Minimize total shipping time (days × units)</div>
+                </div>
+
+                <div class="question">
+                    <label>2. Total Demand Constraint:</label>
+                    <input type="text" id="ex4_c1" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>3. Fast Delivery Constraint (≤2 days):</label>
+                    <input type="text" id="ex4_c2" placeholder="">
+                    <div class="hint">Only truck and air meet the 2-day requirement</div>
+                </div>
+
+                <div class="question">
+                    <label>4. Budget Constraint:</label>
+                    <input type="text" id="ex4_c3" placeholder="">
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(4)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback4"></div>
+            </div>
+        </div>
+
+        <!-- Example 4: Solution -->
+        <div class="slide">
+            <h1>Example 4: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Minimize Z = 2x₁ + 4x₂ + x₃ + 7x₄<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → We want to minimize total shipping time. Truck takes 2 days, train 4 days, air 1 day, ship 7 days per unit.
+                    </div>
+                    <br>
+                    
+                    <strong>Constraints:</strong><br>
+                    x₁ + x₂ + x₃ + x₄ = 600        (Total demand)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Must ship exactly 600 units total across all transportation modes. Use = because demand must be met exactly.
+                    </div><br>
+                    
+                    x₁ + x₃ ≥ 180                  (30% in ≤2 days)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → At least 180 units (30% of 600) must arrive within 2 days. Only truck (x₁) and air (x₃) meet this requirement.
+                    </div><br>
+                    
+                    5x₁ + 3x₂ + 15x₃ + 2x₄ ≤ 4000  (Budget)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Truck costs $5/unit, train $3/unit, air $15/unit, ship $2/unit. Total cost cannot exceed $4,000 budget.
+                    </div><br>
+                    
+                    x₁ ≤ 200, x₂ ≤ 300, x₃ ≤ 100, x₄ ≤ 500  (Capacity)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Each mode has limited capacity: truck (200), train (300), air (100), ship (500) units.
+                    </div><br>
+                    
+                    x₁, x₂, x₃, x₄ ≥ 0             (Non-negativity)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Cannot ship negative quantities.
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <p><span class="highlight">x₁ = 200 units by truck</span>, <span class="highlight">x₂ = 300 units by train</span></p>
+                <p><span class="highlight">x₃ = 100 units by air</span>, <span class="highlight">x₄ = 0 units by ship</span></p>
+                <p style="margin-top: 10px;"><strong>Minimum Total Time:</strong> <span class="highlight">Z = 1,700 unit-days</span></p>
+                <p class="verify-note"><strong>Check it:</strong> total 200 + 300 + 100 = 600; fast units 200 + 100 = 300 ≥ 180; cost 1,000 + 900 + 1,500 = $3,400 ≤ $4,000. The three fastest modes, filled to capacity, carry the whole order within budget, so the slow ship is not needed. Time 2(200) + 4(300) + 1(100) = 1,700.</p>
+            </div>
+        </div>
+
+        <!-- Example 5: Problem Statement -->
+        <div class="slide">
+            <h1>Example 5: Agricultural Planning</h1>
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>A farmer has 100 acres to plant four crops:</p>
+                
+                <table>
+                    <tr>
+                        <th>Crop</th>
+                        <th>Profit/acre</th>
+                        <th>Water (gal/acre)</th>
+                        <th>Labor (hrs/acre)</th>
+                        <th>Fertilizer (lbs/acre)</th>
+                    </tr>
+                    <tr><td>Wheat</td><td>$400</td><td>1000</td><td>5</td><td>50</td></tr>
+                    <tr><td>Corn</td><td>$600</td><td>1500</td><td>8</td><td>80</td></tr>
+                    <tr><td>Soybeans</td><td>$500</td><td>1200</td><td>6</td><td>60</td></tr>
+                    <tr><td>Cotton</td><td>$700</td><td>2000</td><td>10</td><td>100</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>Resources:</strong> 120,000 gallons water, 700 labor hours, 6,000 lbs fertilizer</p>
+                <p style="margin-top: 15px;"><strong>Decision Variables:</strong> x₁, x₂, x₃, x₄ = acres of wheat, corn, soybeans, cotton</p>
+                <p style="margin-top: 10px;"><strong>Objective:</strong> Maximize total profit</p>
+            </div>
+        </div>
+
+        <!-- Example 5: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="5"></div>
+
+        <!-- Example 5: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 5: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function (maximize profit):</label>
+                    <input type="text" id="ex5_obj" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>2. Land Constraint:</label>
+                    <input type="text" id="ex5_c1" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>3. Water Constraint:</label>
+                    <input type="text" id="ex5_c2" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>4. Labor Constraint:</label>
+                    <input type="text" id="ex5_c3" placeholder="">
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(5)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback5"></div>
+            </div>
+        </div>
+
+        <!-- Example 5: Solution -->
+        <div class="slide">
+            <h1>Example 5: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Maximize Z = 400x₁ + 600x₂ + 500x₃ + 700x₄<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → We want to maximize profit. Wheat earns $400/acre, corn $600/acre, soybeans $500/acre, cotton $700/acre.
+                    </div>
+                    <br>
+                    
+                    <strong>Constraints:</strong><br>
+                    x₁ + x₂ + x₃ + x₄ ≤ 100              (Land)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Total acres planted cannot exceed 100 acres of available farmland.
+                    </div><br>
+                    
+                    1000x₁ + 1500x₂ + 1200x₃ + 2000x₄ ≤ 120,000  (Water)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Wheat needs 1000 gal/acre, corn 1500, soybeans 1200, cotton 2000. Total water available is 120,000 gallons.
+                    </div><br>
+                    
+                    5x₁ + 8x₂ + 6x₃ + 10x₄ ≤ 700         (Labor)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Wheat needs 5 hrs/acre, corn 8, soybeans 6, cotton 10. Total labor available is 700 hours.
+                    </div><br>
+                    
+                    50x₁ + 80x₂ + 60x₃ + 100x₄ ≤ 6,000   (Fertilizer)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Wheat needs 50 lbs/acre, corn 80, soybeans 60, cotton 100. Total fertilizer available is 6,000 lbs.
+                    </div><br>
+                    
+                    x₁, x₂, x₃, x₄ ≥ 0                   (Non-negativity)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Cannot plant negative acres.
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <p><span class="highlight">x₁ = 0 acres wheat</span>, <span class="highlight">x₂ = 0 acres corn</span></p>
+                <p><span class="highlight">x₃ = 100 acres soybeans</span>, <span class="highlight">x₄ = 0 acres cotton</span></p>
+                <p style="margin-top: 10px;"><strong>Maximum Profit:</strong> <span class="highlight">Z = $50,000</span></p>
+                <p class="verify-note"><strong>Check it:</strong> land 100 of 100 acres; water 1,200(100) = 120,000 of 120,000 gallons; fertilizer 60(100) = 6,000 of 6,000 lbs; labor 6(100) = 600 of 700 hours. Cotton has the highest profit per acre, but soybeans earn the most per gallon of water and per pound of fertilizer, which are the resources that run out.</p>
+            </div>
+        </div>
+
+        <!-- Final Summary Slide -->
+        <div class="slide">
+            <h1>Congratulations! 🎉</h1>
+            <div class="solution-box">
+                <h2>You've completed all 5 Linear Programming problems!</h2>
+                <p style="margin-top: 20px; font-size: 1.1rem;">You've practiced formulating:</p>
+                <ul style="font-size: 1.05rem; margin-top: 15px;">
+                    <li>Objective functions (maximization and minimization)</li>
+                    <li>Inequality constraints (≤ and ≥)</li>
+                    <li>Equality constraints (=)</li>
+                    <li>Multiple decision variables (3-4 variables)</li>
+                    <li>Building each line from the story: per-unit number × variable, the right symbol, the right limit</li>
+                </ul>
+                
+                <div class="score-display" style="margin-top: 30px;">
+                    <strong>Total Score: <span id="totalScore">0</span> / <span id="maxScore"></span> points</strong>
+                </div>
+                
+                <p style="margin-top: 20px; text-align: center; color: #666;">
+                    Review any problems you'd like by navigating back through the slides!
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+window.LESSON = {
+    key: 'lp',
+    pointsPer: 1,
+    drills: {
+        signs: {
+            title: 'Warm-up: which symbol?',
+            intro: 'Pick the symbol each sentence calls for',
+            mono: true,
+            items: [
+                { prompt: '"The cutting machine is available for 100 hours per week."', options: ['≤', '≥', '='], answer: 0, why: 'Availability is a ceiling. Hours used ≤ 100.', nudge: 'Can the company use fewer than 100 hours? More than 100?' },
+                { prompt: '"The diet must supply at least 2,000 calories."', options: ['≤', '≥', '='], answer: 1, why: '"At least" sets a floor. Calories supplied ≥ 2,000.', nudge: 'Is 2,500 calories acceptable? Is 1,500?' },
+                { prompt: '"The investor must invest all $100,000."', options: ['≤', '≥', '='], answer: 2, why: '"All" leaves no slack in either direction. Total invested = 100,000.' },
+                { prompt: '"No more than half of the money may go into any one stock."', options: ['≤', '≥', '='], answer: 0, why: '"No more than" is a ceiling: x ≤ 50,000 for each stock.', nudge: 'Is $30,000 in one stock acceptable? Is $70,000?' },
+                { prompt: '"The contract requires a minimum of 180 units delivered within 2 days."', options: ['≤', '≥', '='], answer: 1, why: '"A minimum of" is a floor. Fast units ≥ 180.', nudge: 'Is delivering 250 fast units a violation?' },
+                { prompt: '"The shipping budget is $4,000."', options: ['≤', '≥', '='], answer: 0, why: 'A budget is a ceiling on spending. Cost ≤ 4,000. Spending less is fine.', nudge: 'Does the company have to spend the whole budget?' },
+                { prompt: '"Exactly 600 units have to be shipped."', options: ['≤', '≥', '='], answer: 2, why: '"Exactly" means equality. Total shipped = 600.' },
+                { prompt: '"The farmer cannot plant a negative number of acres."', options: ['≤', '≥', '='], answer: 1, why: 'Non-negativity: x ≥ 0. It is so common that it is easy to forget to write it.', nudge: 'Zero acres is fine, 40 acres is fine, −5 is not.' }
+            ]
+        }
+    },
+    examples: {
+        /* ------------------------------------------------------------------ */
+        1: {
+            idea: 'resource limits become ≤ constraints',
+            varNames: { x1: 'chairs', x2: 'tables', x3: 'desks' },
+            fields: {
+                obj: { keys: ['50x1+80x2+100x3'], piece: 'obj', coefHint: 'Each coefficient is the profit of ONE unit of that product.' },
+                c1: { keys: ['2x1+4x2+3x3<=100'], piece: 'c1', coefHint: 'Use the cutting hours each product needs.', relHint: 'The left side looks right, but the symbol is not. Machine time is a limited resource: hours used can be anything up to the hours available, so use <b>&lt;=</b>.', rhsHint: 'How many cutting hours are available per week?' },
+                c2: { keys: ['3x1+2x2+5x3<=120'], piece: 'c2', coefHint: 'Use the assembly hours each product needs (not cutting or finishing).', rhsHint: 'How many assembly hours are available per week?' },
+                c3: { keys: ['x1+3x2+2x3<=80'], piece: 'c3', coefHint: 'Use the finishing hours each product needs.', rhsHint: 'How many finishing hours are available per week?' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables: what can the company choose?',
+                    read: 'A furniture company manufactures three types of products: <b>chairs, tables, and desks</b>.',
+                    think: 'Start every model by asking <i>"what am I free to decide?"</i> The machine hours and the profits are facts the company cannot change. What it <b>can</b> change is how many of each product to make. Each of those choices gets a symbol.',
+                    rowHead: ['Decision', 'Symbol', 'Meaning'],
+                    rows: [['How many chairs?', 'x₁', 'chairs made per week'], ['How many tables?', 'x₂', 'tables made per week'], ['How many desks?', 'x₃', 'desks made per week']],
+                    ask: {
+                        q: 'Which of these is NOT a decision variable?',
+                        options: [
+                            { t: 'Number of tables to make', why: 'That is exactly what the company chooses (x₂).' },
+                            { t: 'Hours available on the cutting machine', ok: true, why: 'Right. The 100 hours are given data (a parameter). The model must respect it, but the company does not choose it.' },
+                            { t: 'Number of desks to make', why: 'That is a choice the company makes (x₃).' }
+                        ]
+                    },
+                    build: { expr: 'x₁ = chairs,&nbsp; x₂ = tables,&nbsp; x₃ = desks', cap: 'units made per week' },
+                    check: 'Always attach a unit to a variable. "x₁ = chairs per week" tells you later what any number multiplying x₁ must mean: something <i>per chair</i>.',
+                    line: 'x₁ chairs, x₂ tables, x₃ desks'
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: what makes one plan better than another?',
+                    read: 'Profit per unit: Chairs (<b>$50</b>), Tables (<b>$80</b>), Desks (<b>$100</b>)',
+                    think: 'The objective is one number that scores a plan. Here it is total weekly profit, which we want as large as possible. Total profit is the profit from each product added up, and each product contributes (profit per unit) × (units made).',
+                    rows: [['$50 for every chair', '50 × x₁', '50x₁'], ['$80 for every table', '80 × x₂', '80x₂'], ['$100 for every desk', '100 × x₃', '100x₃']],
+                    ask: {
+                        q: 'Use the pattern: if the company makes 2 chairs, 1 table and 0 desks, what is the profit Z?',
+                        options: [
+                            { t: '$180', ok: true, why: '50(2) + 80(1) + 100(0) = 180. The objective function does this same arithmetic for any plan.' },
+                            { t: '$130', why: 'That is 50 + 80, one of each. There are two chairs: 50 × 2.' },
+                            { t: '$230', why: 'That adds all three unit profits. Each profit has to be multiplied by how many are made: 50(2) + 80(1) + 100(0).' }
+                        ]
+                    },
+                    build: { sense: 'Maximize Z =', senseCap: 'profit should be as large as possible', lhs: '50x₁ + 80x₂ + 100x₃', caps: ['total weekly profit in dollars'] },
+                    check: 'Units: ($ per chair) × (chairs) = $. Every term is in dollars, so the terms can be added. If the units of your terms do not match, something is wrong.',
+                    line: 'Max Z = 50x₁ + 80x₂ + 100x₃'
+                },
+                {
+                    id: 'c1', tab: 'Cutting', title: 'Cutting machine constraint',
+                    read: '<b>Cutting machine:</b> Chairs need 2 hours, tables need 4 hours, desks need 3 hours. Available time per week: Cutting (<b>100 hrs</b>).',
+                    think: 'Every resource constraint has the same shape: <b>(amount used) compared with (amount available)</b>. Build the "used" side exactly like the objective: hours per unit × units, added over the products.',
+                    rows: [['A chair needs 2 cutting hours', '2 × x₁', '2x₁'], ['A table needs 4 cutting hours', '4 × x₂', '4x₂'], ['A desk needs 3 cutting hours', '3 × x₃', '3x₃']],
+                    ask: {
+                        q: 'Which symbol connects "cutting hours used" to the 100 hours available?', mono: true,
+                        options: [
+                            { t: '≤', ok: true, why: 'Used hours may be anything up to 100. Leaving the machine idle part of the week is allowed; using hour 101 is not.' },
+                            { t: '=', why: 'That would force the company to use every single hour, even when a different product mix earns more with some idle time.' },
+                            { t: '≥', why: 'That says "use at least 100 hours", but 100 is all there is. A limited resource is a ceiling, not a floor.' }
+                        ]
+                    },
+                    build: { lhs: '2x₁ + 4x₂ + 3x₃', rel: '≤', rhs: '100', caps: ['cutting hours used', 'cannot exceed', 'cutting hours available'] },
+                    check: 'Test it with a plan. 10 of each product uses 2(10) + 4(10) + 3(10) = 90 hours, and 90 ≤ 100, so cutting allows that plan.',
+                    line: '2x₁ + 4x₂ + 3x₃ ≤ 100'
+                },
+                {
+                    id: 'c2', tab: 'Assembly', title: 'Assembly machine constraint',
+                    read: '<b>Assembly machine:</b> Chairs need 3 hours, tables need 2 hours, desks need 5 hours. Available: Assembly (<b>120 hrs</b>).',
+                    think: 'Same shape, different machine. Each machine is its own resource, so each gets its own constraint. Never mix numbers from two machines in one line.',
+                    rows: [['A chair needs 3 assembly hours', '3 × x₁', '3x₁'], ['A table needs 2 assembly hours', '2 × x₂', '2x₂'], ['A desk needs 5 assembly hours', '5 × x₃', '5x₃']],
+                    ask: {
+                        q: 'In the assembly constraint, what number multiplies x₃ (desks)?', mono: true,
+                        options: [
+                            { t: '5', ok: true, why: 'A desk needs 5 hours on the assembly machine.' },
+                            { t: '3', why: '3 is the desk\'s time on the cutting machine. This line is about assembly only.' },
+                            { t: '2', why: '2 is the desk\'s time on the finishing machine.' },
+                            { t: '100', why: '$100 is the desk\'s profit. Profits belong in the objective, not in a machine-hours constraint.' }
+                        ]
+                    },
+                    build: { lhs: '3x₁ + 2x₂ + 5x₃', rel: '≤', rhs: '120', caps: ['assembly hours used', 'cannot exceed', 'assembly hours available'] },
+                    check: 'The same test plan, 10 of each, uses 30 + 20 + 50 = 100 assembly hours ≤ 120. Still allowed.',
+                    line: '3x₁ + 2x₂ + 5x₃ ≤ 120'
+                },
+                {
+                    id: 'c3', tab: 'Finishing', title: 'Finishing machine constraint',
+                    read: '<b>Finishing machine:</b> Chairs need 1 hour, tables need 3 hours, desks need 2 hours. Available: Finishing (<b>80 hrs</b>).',
+                    think: 'One more resource, one more line. Notice the chair needs exactly 1 hour, which changes how its term looks.',
+                    rows: [['A chair needs 1 finishing hour', '1 × x₁', 'x₁'], ['A table needs 3 finishing hours', '3 × x₂', '3x₂'], ['A desk needs 2 finishing hours', '2 × x₃', '2x₃']],
+                    ask: {
+                        q: 'How should the chair term be written in this constraint?', mono: true,
+                        options: [
+                            { t: 'x₁', ok: true, why: '1 × x₁ is just x₁. A coefficient of 1 is normally not written (1x₁ is also accepted).' },
+                            { t: 'leave x₁ out', why: 'Leaving it out means a coefficient of 0: chairs would use no finishing time at all.' },
+                            { t: '50x₁', why: '50 is the chair\'s profit. This line counts hours, so the chair contributes 1 hour each.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁ + 3x₂ + 2x₃', rel: '≤', rhs: '80', caps: ['finishing hours used', 'cannot exceed', 'finishing hours available'] },
+                    check: '10 of each uses 10 + 30 + 20 = 60 finishing hours ≤ 80. The plan passes all three machines, so it is <b>feasible</b>. Whether it is the <i>best</i> plan is a separate question, answered by the objective.',
+                    line: 'x₁ + 3x₂ + 2x₃ ≤ 80'
+                },
+                {
+                    id: 'nn', tab: 'Non-negativity', title: 'Non-negativity: the constraint nobody says out loud',
+                    think: 'The story never says "you cannot make −5 chairs" because it is obvious to a person. It is not obvious to a solver, which only knows what the model tells it. Rules that are true but unstated still have to be written.',
+                    ask: {
+                        q: 'What could a solver do if x₁, x₂, x₃ ≥ 0 were left out?',
+                        options: [
+                            { t: 'Make a negative number of some product to "free up" machine hours for another', ok: true, why: 'Exactly. With x₁ = −20, the cutting line would gain 40 hours. The math allows it unless you forbid it.' },
+                            { t: 'Nothing, the answer would be the same', why: 'In this model the solver would exploit negative quantities to get extra machine time and more profit.' },
+                            { t: 'It would refuse to run', why: 'A solver happily runs without non-negativity. It just returns a plan that makes no physical sense.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁, x₂, x₃', rel: '≥', rhs: '0', caps: ['every production quantity', 'is at least', 'zero'] },
+                    line: 'x₁, x₂, x₃ ≥ 0'
+                }
+            ],
+            plan: {
+                sense: 'max', pre: '$', obj: [50, 80, 100],
+                vars: [{ label: 'x₁ chairs' }, { label: 'x₂ tables' }, { label: 'x₃ desks' }],
+                cons: [
+                    { label: 'Cutting hours', coefs: [2, 4, 3], rel: '<=', rhs: 100 },
+                    { label: 'Assembly hours', coefs: [3, 2, 5], rel: '<=', rhs: 120 },
+                    { label: 'Finishing hours', coefs: [1, 3, 2], rel: '<=', rhs: 80 }
+                ],
+                domain: 'No negative quantities',
+                best: { x: [0, 10, 20], z: 2800 }
+            },
+            takeaways: [
+                'Objective and constraints are built the same way: (number per unit) × (variable), added up.',
+                'One limited resource = one constraint. "Used ≤ available."',
+                'Write the obvious rules too: quantities cannot be negative.'
+            ]
+        },
+
+        /* ------------------------------------------------------------------ */
+        2: {
+            idea: 'minimum requirements become ≥ constraints, and reading a data table by columns',
+            varNames: { x1: 'food A', x2: 'food B', x3: 'food C', x4: 'food D' },
+            fields: {
+                obj: { keys: ['2x1+3x2+2.5x3+4x4'], piece: 'obj', coefHint: 'Use the Cost/unit column.' },
+                c1: { keys: ['400x1+300x2+500x3+200x4>=2000'], piece: 'c1', coefHint: 'Use the Calories/unit column.', relHint: 'The left side looks right, but the symbol is not. "At least 2000 calories" is a floor: supplied calories must be 2000 <b>or more</b>, so use <b>&gt;=</b>.', rhsHint: 'How many calories are required?' },
+                c2: { keys: ['20x1+25x2+15x3+30x4>=100'], piece: 'c2', coefHint: 'Use the Protein column.', relHint: 'The left side looks right, but the symbol is not. A minimum requirement is a floor, so use <b>&gt;=</b>.', rhsHint: 'How many grams of protein are required?' },
+                c3: { keys: ['50x1+30x2+40x3+60x4>=200'], piece: 'c3', coefHint: 'Use the Vitamins column.', relHint: 'The left side looks right, but the symbol is not. A minimum requirement is a floor, so use <b>&gt;=</b>.', rhsHint: 'How many mg of vitamins are required?' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables: what does the nutritionist choose?',
+                    read: 'A nutritionist wants to design a minimum-cost diet using <b>four foods (A, B, C, D)</b>.',
+                    think: 'The calories, protein and prices of each food are fixed facts. The choice is how much of each food goes into the diet. Four foods, four variables.',
+                    rowHead: ['Decision', 'Symbol', 'Meaning'],
+                    rows: [['How much of food A?', 'x₁', 'units of A in the diet'], ['How much of food B?', 'x₂', 'units of B'], ['How much of food C?', 'x₃', 'units of C'], ['How much of food D?', 'x₄', 'units of D']],
+                    ask: {
+                        q: 'A classmate suggests "let x₁ = calories in the diet". Why is that not a good decision variable?',
+                        options: [
+                            { t: 'Calories are a result of the food choices, not something chosen directly', ok: true, why: 'Right. You cannot buy "calories" on their own. You choose foods, and calories follow from that choice. Variables should be the things you directly control.' },
+                            { t: 'Because calories are too large a number', why: 'Size is not the issue. The issue is that calories are an outcome of choosing foods, not a separate decision.' },
+                            { t: 'It is a fine decision variable', why: 'If calories were a free choice, nothing would link them to the foods and their cost. The decisions are the amounts of each food.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃, x₄ = units of foods A, B, C, D', cap: 'amount of each food in the diet' },
+                    line: 'x₁…x₄ = units of foods A…D'
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: the cost of the diet',
+                    read: 'Design a <b>minimum-cost</b> diet. Cost/unit: A <b>$2</b>, B <b>$3</b>, C <b>$2.50</b>, D <b>$4</b>.',
+                    think: 'The words "minimum-cost" give both parts of the objective: the direction (minimize) and the quantity (cost). Total cost = cost per unit × units, added over the foods. Reading the table: the <b>Cost column</b> supplies the objective coefficients.',
+                    rows: [['Food A costs $2 per unit', '2 × x₁', '2x₁'], ['Food B costs $3 per unit', '3 × x₂', '3x₂'], ['Food C costs $2.50 per unit', '2.5 × x₃', '2.5x₃'], ['Food D costs $4 per unit', '4 × x₄', '4x₄']],
+                    ask: {
+                        q: 'Which column of the table supplies the numbers in the objective?',
+                        options: [
+                            { t: 'Cost/unit', ok: true, why: 'We are minimizing cost, so the cost of one unit of each food multiplies its variable.' },
+                            { t: 'Calories/unit', why: 'Calories are a requirement to be met. They will appear in a constraint, not in what we minimize.' },
+                            { t: 'All four columns added together', why: 'Calories, grams, milligrams and dollars are different units and cannot be added. Only the quantity being optimized goes in the objective.' }
+                        ]
+                    },
+                    build: { sense: 'Minimize Z =', senseCap: 'cost should be as small as possible', lhs: '2x₁ + 3x₂ + 2.5x₃ + 4x₄', caps: ['total cost of the diet in dollars'] },
+                    check: 'Units: ($ per unit) × (units) = $. Decimals are fine in a coefficient: 2.5x₃.',
+                    line: 'Min Z = 2x₁ + 3x₂ + 2.5x₃ + 4x₄'
+                },
+                {
+                    id: 'c1', tab: 'Calories', title: 'Calorie requirement',
+                    read: 'Calories/unit: A <b>400</b>, B <b>300</b>, C <b>500</b>, D <b>200</b>. Requirement: <b>at least 2000 calories</b>.',
+                    think: 'A requirement constraint has the shape <b>(amount supplied) compared with (amount required)</b>. Calories supplied = calories per unit × units, added over the foods. That is the <b>Calories column</b> of the table.',
+                    rows: [['A gives 400 calories per unit', '400 × x₁', '400x₁'], ['B gives 300 per unit', '300 × x₂', '300x₂'], ['C gives 500 per unit', '500 × x₃', '500x₃'], ['D gives 200 per unit', '200 × x₄', '200x₄']],
+                    ask: {
+                        q: 'Which symbol connects "calories supplied" to 2000?', mono: true,
+                        options: [
+                            { t: '≥', ok: true, why: '"At least" is a floor. 2000 or more is acceptable; 1999 is not.' },
+                            { t: '≤', why: 'Think about what a cost-minimizing solver would do with "calories ≤ 2000": it would serve no food at all, at a cost of $0. The requirement has to push from below.' },
+                            { t: '=', why: 'Exactly 2000 is stricter than what was asked. "At least" allows more, and a slightly higher-calorie diet might be cheaper.' }
+                        ]
+                    },
+                    build: { lhs: '400x₁ + 300x₂ + 500x₃ + 200x₄', rel: '≥', rhs: '2000', caps: ['calories supplied', 'must be at least', 'calories required'] },
+                    check: 'Test: 5 units of A and nothing else gives 400(5) = 2000 calories. 2000 ≥ 2000, so the calorie line is satisfied (just barely).',
+                    line: '400x₁ + 300x₂ + 500x₃ + 200x₄ ≥ 2000'
+                },
+                {
+                    id: 'c2', tab: 'Protein', title: 'Protein requirement',
+                    read: 'Protein (g)/unit: A <b>20</b>, B <b>25</b>, C <b>15</b>, D <b>30</b>. Requirement: <b>at least 100g protein</b>.',
+                    think: 'Same shape with the next column of the table. In a table like this one, <b>each nutrient column becomes one constraint</b>, and each row (food) becomes one term in it.',
+                    rows: [['A gives 20 g per unit', '20 × x₁', '20x₁'], ['B gives 25 g per unit', '25 × x₂', '25x₂'], ['C gives 15 g per unit', '15 × x₃', '15x₃'], ['D gives 30 g per unit', '30 × x₄', '30x₄']],
+                    ask: {
+                        q: 'What is the food D term in the protein constraint?', mono: true,
+                        options: [
+                            { t: '30x₄', ok: true, why: 'One unit of D supplies 30 g of protein.' },
+                            { t: '200x₄', why: '200 is D\'s calories. Stay in the Protein column for this constraint.' },
+                            { t: '4x₄', why: '4 is D\'s cost, which belongs in the objective.' },
+                            { t: '60x₄', why: '60 is D\'s vitamins, which belongs in the next constraint.' }
+                        ]
+                    },
+                    build: { lhs: '20x₁ + 25x₂ + 15x₃ + 30x₄', rel: '≥', rhs: '100', caps: ['grams of protein supplied', 'must be at least', 'grams required'] },
+                    check: '5 units of A gives 20(5) = 100 g. That meets the protein floor exactly as well.',
+                    line: '20x₁ + 25x₂ + 15x₃ + 30x₄ ≥ 100'
+                },
+                {
+                    id: 'c3', tab: 'Vitamins', title: 'Vitamin requirement',
+                    read: 'Vitamins (mg)/unit: A <b>50</b>, B <b>30</b>, C <b>40</b>, D <b>60</b>. Requirement: <b>at least 200mg vitamins</b>.',
+                    think: 'The last nutrient column. By now the left side should feel mechanical; the judgement is in the symbol and the right-hand side.',
+                    rows: [['A gives 50 mg per unit', '50 × x₁', '50x₁'], ['B gives 30 mg per unit', '30 × x₂', '30x₂'], ['C gives 40 mg per unit', '40 × x₃', '40x₃'], ['D gives 60 mg per unit', '60 × x₄', '60x₄']],
+                    ask: {
+                        q: 'What goes on the right-hand side of the vitamin constraint?', mono: true,
+                        options: [
+                            { t: '200', ok: true, why: 'The requirement for this nutrient: at least 200 mg.' },
+                            { t: '2000', why: '2000 is the calorie requirement. Each constraint has its own right-hand side.' },
+                            { t: '100', why: '100 is the protein requirement.' }
+                        ]
+                    },
+                    build: { lhs: '50x₁ + 30x₂ + 40x₃ + 60x₄', rel: '≥', rhs: '200', caps: ['mg of vitamins supplied', 'must be at least', 'mg required'] },
+                    check: '5 units of A gives 250 mg ≥ 200. So "5 units of A" satisfies all three requirements, at a cost of 2(5) = $10.',
+                    line: '50x₁ + 30x₂ + 40x₃ + 60x₄ ≥ 200'
+                },
+                {
+                    id: 'nn', tab: 'Non-negativity', title: 'Non-negativity',
+                    think: 'You cannot eat a negative amount of food. In a minimization problem, forgetting this is especially costly: a solver could "un-eat" an expensive food to earn money back.',
+                    ask: {
+                        q: 'Requirement constraints use ≥ and non-negativity also uses ≥. Are they the same kind of rule?',
+                        options: [
+                            { t: 'No. Requirements combine several variables; non-negativity restricts each variable on its own', ok: true, why: 'Right. x₁ ≥ 0 is a bound on a single variable. The calorie line is a condition on the whole diet.' },
+                            { t: 'Yes, non-negativity is implied by the requirements', why: 'Not implied. A diet with x₂ = −10 and lots of A could still pass all three nutrient lines.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁, x₂, x₃, x₄', rel: '≥', rhs: '0', caps: ['amount of every food', 'is at least', 'zero'] },
+                    line: 'x₁, x₂, x₃, x₄ ≥ 0'
+                }
+            ],
+            plan: {
+                sense: 'min', pre: '$', obj: [2, 3, 2.5, 4],
+                vars: [{ label: 'x₁ units of A', step: 0.5 }, { label: 'x₂ units of B', step: 0.5 }, { label: 'x₃ units of C', step: 0.5 }, { label: 'x₄ units of D', step: 0.5 }],
+                cons: [
+                    { label: 'Calories', coefs: [400, 300, 500, 200], rel: '>=', rhs: 2000 },
+                    { label: 'Protein (g)', coefs: [20, 25, 15, 30], rel: '>=', rhs: 100 },
+                    { label: 'Vitamins (mg)', coefs: [50, 30, 40, 60], rel: '>=', rhs: 200 }
+                ],
+                domain: 'No negative quantities',
+                best: { x: [5, 0, 0, 0], z: 10 }
+            },
+            takeaways: [
+                'Maximize problems are usually held back by ≤ limits; minimize problems are held up by ≥ requirements.',
+                'In a data table, the column you optimize becomes the objective and every other column becomes a constraint.',
+                'Test the symbol by asking what a lazy solver would do: with ≤ on a requirement it would simply do nothing.'
+            ]
+        },
+
+        /* ------------------------------------------------------------------ */
+        3: {
+            idea: 'equality constraints, percentages, and turning an average into a linear constraint',
+            varNames: { x1: 'dollars in S₁', x2: 'dollars in S₂', x3: 'dollars in S₃' },
+            fields: {
+                obj: { keys: ['0.08x1+0.12x2+0.15x3'], piece: 'obj', scaleHint: 'the variables are dollars, so 8% must be written as 0.08 dollars of return per dollar invested.', coefHint: 'Each coefficient is the return on ONE dollar, as a decimal.' },
+                c1: { keys: ['x1+x2+x3=100000'], piece: 'c1', relHint: 'The left side looks right, but the symbol is not. The problem says the total "must equal" $100,000, so use <b>=</b>.', rhsHint: 'How much money is there to invest?' },
+                c2: { keys: ['3x1+5x2+8x3<=550000'], piece: 'c2', coefHint: 'Each dollar is weighted by the risk level of its stock.', relHint: 'The left side looks right, but the symbol is not. Average risk must not go above 5.5, so use <b>&lt;=</b>.', rhsHint: 'Multiply 5.5 by the 100,000 that was in the denominator.' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables: mind the units',
+                    read: 'An investor has <b>$100,000</b> to invest in three stocks.',
+                    think: 'The decision is how to split the money. The variables could be defined as dollars, as shares, or as fractions of the portfolio. The problem states its limits in dollars, so <b>dollars</b> is the convenient unit. The unit you choose decides what every coefficient must look like.',
+                    rowHead: ['Decision', 'Symbol', 'Meaning'],
+                    rows: [['How much in Stock S₁?', 'x₁', 'dollars invested in S₁'], ['How much in Stock S₂?', 'x₂', 'dollars invested in S₂'], ['How much in Stock S₃?', 'x₃', 'dollars invested in S₃']],
+                    ask: {
+                        q: 'With x measured in dollars, what does x₂ = 50,000 mean?',
+                        options: [
+                            { t: '$50,000 is invested in S₂', ok: true, why: 'Yes. And because x₂ is in dollars, any number multiplying it must be "something per dollar".' },
+                            { t: '50,000 shares of S₂ are bought', why: 'That would be the meaning if we had defined x₂ as shares. We defined it as dollars.' },
+                            { t: '50% of the money is in S₂', why: 'It happens to be half of $100,000, but the variable itself is a dollar amount, not a percentage.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃ = dollars invested in S₁, S₂, S₃', cap: 'amounts of money' },
+                    line: 'x₁, x₂, x₃ = dollars in S₁, S₂, S₃'
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: expected return',
+                    read: 'Stock S₁: expected return <b>8%</b>. Stock S₂: <b>12%</b>. Stock S₃: <b>15%</b>.',
+                    think: 'We want the largest expected return in dollars. An 8% return means each dollar invested earns $0.08. So the coefficient of x₁ is 0.08: a return <i>per dollar</i>, matching the unit of the variable.',
+                    rows: [['8% return on S₁', '0.08 × x₁', '0.08x₁'], ['12% return on S₂', '0.12 × x₂', '0.12x₂'], ['15% return on S₃', '0.15 × x₃', '0.15x₃']],
+                    ask: {
+                        q: 'What is the coefficient of x₂ (12% return)?', mono: true,
+                        options: [
+                            { t: '0.12', ok: true, why: '12% = 12/100 = 0.12 dollars of return per dollar invested.' },
+                            { t: '12', why: 'A coefficient of 12 would mean every $1 invested returns $12. Percent means "per hundred": 12% = 0.12.' },
+                            { t: '5', why: '5 is the risk level of S₂. Risk is limited by a constraint; the objective uses the return.' }
+                        ]
+                    },
+                    build: { sense: 'Maximize Z =', senseCap: 'return should be as large as possible', lhs: '0.08x₁ + 0.12x₂ + 0.15x₃', caps: ['expected return in dollars'] },
+                    check: 'Test: all $100,000 in S₁ gives 0.08(100,000) = $8,000, which is 8% of the money. The scale is right.',
+                    line: 'Max Z = 0.08x₁ + 0.12x₂ + 0.15x₃'
+                },
+                {
+                    id: 'c1', tab: 'Total', title: 'Total investment constraint',
+                    read: 'Total investment <b>must equal $100,000</b>.',
+                    think: 'The amounts in the three stocks have to add up to the money available. The only question is the symbol, and the wording decides it.',
+                    ask: {
+                        q: 'Which symbol does "must equal $100,000" call for?', mono: true,
+                        options: [
+                            { t: '=', ok: true, why: 'All of the money is invested: not less, not more.' },
+                            { t: '≤', why: 'That would be right if the investor were allowed to keep some cash aside. The problem says the total must equal $100,000.' },
+                            { t: '≥', why: 'That would allow investing more than the investor has.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁ + x₂ + x₃', rel: '=', rhs: '100,000', caps: ['total dollars invested', 'is exactly', 'dollars available'] },
+                    check: 'Every coefficient is 1 because each dollar in any stock counts as one dollar of the total.',
+                    line: 'x₁ + x₂ + x₃ = 100,000'
+                },
+                {
+                    id: 'cap', tab: '50% limits', title: 'Diversification limits',
+                    read: '<b>Maximum 50% ($50,000) in any single stock.</b>',
+                    think: 'First turn the percentage into the unit of the variables: 50% of $100,000 is $50,000. Then read the phrase "in any single stock" carefully: the rule applies to each stock <b>separately</b>.',
+                    ask: {
+                        q: 'How many constraints does this one sentence create?',
+                        options: [
+                            { t: 'Three: one for each stock', ok: true, why: '"Any single stock" means the limit holds for S₁, for S₂ and for S₃ individually.' },
+                            { t: 'One: x₁ + x₂ + x₃ ≤ 50,000', why: 'That limits the total to $50,000, which contradicts investing all $100,000. The limit is on each stock, not on the sum.' },
+                            { t: 'None, it is covered by the total', why: 'Without it, the solver would put all $100,000 in the highest-return stock.' }
+                        ]
+                    },
+                    build: { expr: 'x₁ ≤ 50,000 &nbsp;&nbsp; x₂ ≤ 50,000 &nbsp;&nbsp; x₃ ≤ 50,000', cap: 'one upper limit per stock' },
+                    check: 'A constraint with just one variable is called a <b>bound</b>. Words like "each", "any" and "every" usually mean one constraint per item.',
+                    line: ['x₁ ≤ 50,000', 'x₂ ≤ 50,000', 'x₃ ≤ 50,000']
+                },
+                {
+                    id: 'c2', tab: 'Risk', title: 'Average risk constraint',
+                    read: 'Risk levels: S₁ = <b>3</b>, S₂ = <b>5</b>, S₃ = <b>8</b>. Average risk: (3x₁ + 5x₂ + 8x₃) / 100,000 <b>≤ 5.5</b>',
+                    think: 'The portfolio\'s risk is a <b>weighted average</b>: each stock\'s risk level weighted by the dollars in it, divided by the total dollars. The total is fixed at 100,000, so multiply both sides by 100,000 to clear the fraction. Multiplying by a positive number never changes the direction of the inequality.',
+                    cases: [
+                        { html: '<b>Start</b><br>(3x₁ + 5x₂ + 8x₃) / 100,000 ≤ 5.5' },
+                        { html: '<b>× 100,000 on both sides</b><br>3x₁ + 5x₂ + 8x₃ ≤ 5.5 × 100,000' }
+                    ],
+                    ask: {
+                        q: 'After multiplying both sides by 100,000, what is the right-hand side?', mono: true,
+                        options: [
+                            { t: '550,000', ok: true, why: '5.5 × 100,000 = 550,000.' },
+                            { t: '5.5', why: 'If only the left side is multiplied, the two sides no longer balance. Whatever you do to one side, do to the other.' },
+                            { t: '55,000', why: 'Close, but 5.5 × 100,000 = 550,000.' }
+                        ]
+                    },
+                    build: { lhs: '3x₁ + 5x₂ + 8x₃', rel: '≤', rhs: '550,000', caps: ['risk-weighted dollars', 'cannot exceed', '5.5 × total dollars'] },
+                    check: 'Looking at this line on its own, test both extremes. Everything in S₂: 5(100,000) = 500,000 ≤ 550,000, allowed (average risk 5). Everything in S₃: 800,000 > 550,000, not allowed (average risk 8).',
+                    line: '3x₁ + 5x₂ + 8x₃ ≤ 550,000'
+                },
+                {
+                    id: 'nn', tab: 'Non-negativity', title: 'Non-negativity',
+                    think: 'A negative investment would mean short-selling a stock, which this problem does not allow.',
+                    ask: {
+                        q: 'Together with the 50% limits, what range can each xᵢ take?',
+                        options: [
+                            { t: 'Between 0 and 50,000', ok: true, why: '0 ≤ xᵢ ≤ 50,000: a lower bound and an upper bound on each variable.' },
+                            { t: 'Between 0 and 100,000', why: 'The 50% rule caps each stock at $50,000.' },
+                            { t: 'Exactly 50,000', why: '50,000 is the most allowed in one stock, not a required amount.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁, x₂, x₃', rel: '≥', rhs: '0', caps: ['every investment', 'is at least', 'zero'] },
+                    line: 'x₁, x₂, x₃ ≥ 0'
+                }
+            ],
+            plan: {
+                sense: 'max', pre: '$', obj: [0.08, 0.12, 0.15],
+                vars: [{ label: 'x₁ dollars in S₁', step: 5000 }, { label: 'x₂ dollars in S₂', step: 5000 }, { label: 'x₃ dollars in S₃', step: 5000 }],
+                cons: [
+                    { label: 'Total invested', coefs: [1, 1, 1], rel: '=', rhs: 100000 },
+                    { label: 'Max in S₁', coefs: [1, 0, 0], rel: '<=', rhs: 50000 },
+                    { label: 'Max in S₂', coefs: [0, 1, 0], rel: '<=', rhs: 50000 },
+                    { label: 'Max in S₃', coefs: [0, 0, 1], rel: '<=', rhs: 50000 },
+                    { label: 'Risk-weighted dollars', coefs: [3, 5, 8], rel: '<=', rhs: 550000 }
+                ],
+                domain: 'No negative amounts',
+                best: { x: [20000, 50000, 30000], z: 12100 }
+            },
+            takeaways: [
+                'The unit of the variable decides the coefficient: dollars need a per-dollar return, so 8% becomes 0.08.',
+                '"Must equal" gives =. "Any single" or "each" gives one constraint per item.',
+                'An average with a fixed total in the denominator becomes linear when you multiply both sides by that total.'
+            ]
+        },
+
+        /* ------------------------------------------------------------------ */
+        4: {
+            idea: 'choosing which data goes where, and constraints that involve only some of the variables',
+            varNames: { x1: 'truck', x2: 'train', x3: 'air', x4: 'ship' },
+            fields: {
+                obj: { keys: ['2x1+4x2+x3+7x4'], piece: 'obj', coefHint: 'The objective is total time, so use each mode\'s days (not its cost or capacity).' },
+                c1: { keys: ['x1+x2+x3+x4=600'], piece: 'c1', relHint: 'The left side looks right, but the symbol is not. The company must ship "exactly 600 units", so use <b>=</b>.', rhsHint: 'How many units must be shipped in total?' },
+                c2: { keys: ['x1+x3>=180'], piece: 'c2', relHint: 'The left side looks right, but the symbol is not. "At least 30%" is a floor, so use <b>&gt;=</b>.', rhsHint: '30% of the 600 units.', coefHint: 'Each fast unit counts as one unit, so the coefficients are 1.' },
+                c3: { keys: ['5x1+3x2+15x3+2x4<=4000'], piece: 'c3', coefHint: 'Use the cost per unit of each mode.', relHint: 'The left side looks right, but the symbol is not. A budget is a ceiling on spending, so use <b>&lt;=</b>.', rhsHint: 'What is the budget limit?' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables',
+                    read: 'A company can use <b>4 transportation modes</b> to ship 600 units.',
+                    think: 'The 600 units are a requirement, not a choice. The choice is how to split them across the four modes.',
+                    rowHead: ['Decision', 'Symbol', 'Meaning'],
+                    rows: [['Units sent by truck?', 'x₁', 'units shipped by truck'], ['Units sent by train?', 'x₂', 'units shipped by train'], ['Units sent by air?', 'x₃', 'units shipped by air'], ['Units sent by ship?', 'x₄', 'units shipped by ship']],
+                    ask: {
+                        q: 'Each mode comes with three numbers (cost, capacity, time). How many decision variables does each mode need?',
+                        options: [
+                            { t: 'One: the number of units sent by that mode', ok: true, why: 'Cost, capacity and time are data about the mode. The single decision per mode is how many units it carries.' },
+                            { t: 'Three: one for each number', why: 'Those three numbers are given facts. They become coefficients and limits, not variables.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃, x₄ = units by truck, train, air, ship', cap: 'units shipped by each mode' },
+                    line: 'x₁…x₄ = units by truck, train, air, ship'
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: which data column is the goal?',
+                    read: 'Objective: <b>minimize total shipping time</b>. Time: truck <b>2 days</b>, train <b>4 days</b>, air <b>1 day</b>, ship <b>7 days</b>.',
+                    think: 'This problem gives cost, capacity and time for each mode, which is where many formulations go wrong. Sort the data by the role it plays: the quantity being optimized (time) goes in the objective; quantities that are limited (cost by the budget, units by capacity) go in constraints. Total time = days per unit × units, added over the modes.',
+                    rows: [['Truck takes 2 days', '2 × x₁', '2x₁'], ['Train takes 4 days', '4 × x₂', '4x₂'], ['Air takes 1 day', '1 × x₃', 'x₃'], ['Ship takes 7 days', '7 × x₄', '7x₄']],
+                    ask: {
+                        q: 'What is the coefficient of x₃ (air) in the objective?', mono: true,
+                        options: [
+                            { t: '1', ok: true, why: 'Air takes 1 day per unit. The objective counts unit-days.' },
+                            { t: '15', why: '$15 is the cost of air. Cost is limited by the budget constraint; the objective here is time.' },
+                            { t: '100', why: '100 is the capacity of air. Capacity is a limit on x₃, not part of the goal.' }
+                        ]
+                    },
+                    build: { sense: 'Minimize Z =', senseCap: 'time should be as small as possible', lhs: '2x₁ + 4x₂ + x₃ + 7x₄', caps: ['total shipping time in unit-days'] },
+                    check: 'Units: (days per unit) × (units) = unit-days. Sending all 600 units by ship would score 7(600) = 4,200 unit-days.',
+                    line: 'Min Z = 2x₁ + 4x₂ + x₃ + 7x₄'
+                },
+                {
+                    id: 'c1', tab: 'Demand', title: 'Total demand constraint',
+                    read: 'Must ship <b>exactly 600 units</b> total.',
+                    think: 'Whatever the split, the four amounts have to add up to the order. Each unit counts once, so every coefficient is 1.',
+                    ask: {
+                        q: 'Which symbol does "exactly 600 units" call for?', mono: true,
+                        options: [
+                            { t: '=', ok: true, why: 'Exactly 600: no shortfall and no surplus.' },
+                            { t: '≥', why: '"At least 600" would also deliver the order, but the problem says exactly 600. (Since shipping more only adds time, ≥ would give the same answer here, but write what the problem states.)' },
+                            { t: '≤', why: 'With ≤ the fastest plan is to ship nothing at all: zero time. A minimization always needs something forcing work to be done.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁ + x₂ + x₃ + x₄', rel: '=', rhs: '600', caps: ['total units shipped', 'is exactly', 'units ordered'] },
+                    line: 'x₁ + x₂ + x₃ + x₄ = 600'
+                },
+                {
+                    id: 'c2', tab: 'Fast delivery', title: 'Fast delivery constraint',
+                    read: 'At least <b>30% (180 units)</b> must arrive <b>within 2 days</b>. Times: truck 2 days, train 4, air 1, ship 7.',
+                    think: 'Two translation steps. First, which modes count as "within 2 days"? Check each mode\'s time against 2. Second, 30% of what? Of the 600 units, and since 600 is fixed, 30% is simply the number 180. A constraint only includes the variables it is about.',
+                    cases: [
+                        { cls: 'yes', html: '<b>Truck</b>: 2 days. Within 2 days ✓' },
+                        { cls: 'no', html: '<b>Train</b>: 4 days. Too slow ✗' },
+                        { cls: 'yes', html: '<b>Air</b>: 1 day. Within 2 days ✓' },
+                        { cls: 'no', html: '<b>Ship</b>: 7 days. Too slow ✗' }
+                    ],
+                    ask: {
+                        q: 'Which variables appear in the fast delivery constraint?', mono: true,
+                        options: [
+                            { t: 'x₁ and x₃', ok: true, why: 'Only truck and air arrive within 2 days. Train and ship have a coefficient of 0, so they are left out.' },
+                            { t: 'x₃ only', why: '"Within 2 days" includes exactly 2 days, so truck counts as well.' },
+                            { t: 'all four', why: 'That would count slow shipments as fast. Only modes with time ≤ 2 days belong here.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁ + x₃', rel: '≥', rhs: '180', caps: ['units arriving within 2 days', 'must be at least', '30% of 600'] },
+                    check: 'Test: 100 by truck and 100 by air gives 200 fast units ≥ 180 ✓. 600 by train gives 0 fast units ✗.',
+                    line: 'x₁ + x₃ ≥ 180'
+                },
+                {
+                    id: 'c3', tab: 'Budget', title: 'Budget constraint',
+                    read: 'Cost: truck <b>$5</b>/unit, train <b>$3</b>, air <b>$15</b>, ship <b>$2</b>. Budget limit: <b>$4,000</b>.',
+                    think: 'Here is where the cost data goes. Money is a limited resource, so this has the familiar shape "spent ≤ available". Notice the tension this creates: the fastest mode (air) is also the most expensive.',
+                    rows: [['Truck costs $5 per unit', '5 × x₁', '5x₁'], ['Train costs $3 per unit', '3 × x₂', '3x₂'], ['Air costs $15 per unit', '15 × x₃', '15x₃'], ['Ship costs $2 per unit', '2 × x₄', '2x₄']],
+                    ask: {
+                        q: 'Cost appears in a constraint here, but in the diet problem it was the objective. Why the difference?',
+                        options: [
+                            { t: 'Here cost is limited by a budget; the thing being optimized is time', ok: true, why: 'Right. The same kind of data can be an objective in one problem and a constraint in another. The problem\'s goal decides.' },
+                            { t: 'Cost always goes in a constraint', why: 'Not always: in the diet problem, cost was the objective. It depends on what the problem asks you to optimize.' },
+                            { t: 'It is a mistake; cost should be the objective', why: 'The stated objective is to minimize time. Cost only has to stay within $4,000.' }
+                        ]
+                    },
+                    build: { lhs: '5x₁ + 3x₂ + 15x₃ + 2x₄', rel: '≤', rhs: '4000', caps: ['total shipping cost', 'cannot exceed', 'the budget'] },
+                    check: 'Test: 200 truck + 300 train + 100 air costs 1,000 + 900 + 1,500 = $3,400 ≤ $4,000 ✓.',
+                    line: '5x₁ + 3x₂ + 15x₃ + 2x₄ ≤ 4000'
+                },
+                {
+                    id: 'cap', tab: 'Capacity', title: 'Capacity limits',
+                    read: 'Capacity: truck <b>200</b> units, train <b>300</b>, air <b>100</b>, ship <b>500</b>.',
+                    think: 'Each mode can carry only so much. A capacity belongs to one mode, so each is a bound on one variable.',
+                    ask: {
+                        q: 'Why not write capacity as one constraint, x₁ + x₂ + x₃ + x₄ ≤ 1,100?',
+                        options: [
+                            { t: 'It would let one mode carry more than its own capacity', ok: true, why: 'Right. A combined limit of 1,100 would allow 600 units by air. Separate resources need separate constraints.' },
+                            { t: 'It would work just as well', why: 'With a combined limit the solver would send all 600 units by air (capacity 100). The four capacities cannot be pooled.' },
+                            { t: 'Because 1,100 is more than 600', why: 'True, but the real problem is that pooling lets one mode borrow another mode\'s capacity.' }
+                        ]
+                    },
+                    build: { expr: 'x₁ ≤ 200 &nbsp;&nbsp; x₂ ≤ 300 &nbsp;&nbsp; x₃ ≤ 100 &nbsp;&nbsp; x₄ ≤ 500', cap: 'one capacity limit per mode' },
+                    line: ['x₁ ≤ 200, x₂ ≤ 300', 'x₃ ≤ 100, x₄ ≤ 500']
+                },
+                {
+                    id: 'nn', tab: 'Non-negativity', title: 'Non-negativity',
+                    think: 'Shipments cannot be negative. With capacity above and zero below, every variable now lives in a range.',
+                    ask: {
+                        q: 'How many lines does the finished model have, counting each capacity bound separately but not non-negativity?',
+                        options: [
+                            { t: '8: objective, demand, fast delivery, budget, and 4 capacity bounds', ok: true, why: 'One line per sentence of the problem, and "capacity" was four sentences in one.' },
+                            { t: '5', why: 'Capacity is four separate limits, one per mode.' },
+                            { t: '4', why: 'Count again: objective, demand, fast delivery, budget, plus four capacity bounds.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁, x₂, x₃, x₄', rel: '≥', rhs: '0', caps: ['every shipment', 'is at least', 'zero'] },
+                    line: 'x₁, x₂, x₃, x₄ ≥ 0'
+                }
+            ],
+            plan: {
+                sense: 'min', post: ' unit-days', obj: [2, 4, 1, 7],
+                vars: [{ label: 'x₁ by truck', step: 10 }, { label: 'x₂ by train', step: 10 }, { label: 'x₃ by air', step: 10 }, { label: 'x₄ by ship', step: 10 }],
+                cons: [
+                    { label: 'Total shipped', coefs: [1, 1, 1, 1], rel: '=', rhs: 600 },
+                    { label: 'Arriving within 2 days', coefs: [1, 0, 1, 0], rel: '>=', rhs: 180 },
+                    { label: 'Cost ($)', coefs: [5, 3, 15, 2], rel: '<=', rhs: 4000 },
+                    { label: 'Truck capacity', coefs: [1, 0, 0, 0], rel: '<=', rhs: 200 },
+                    { label: 'Train capacity', coefs: [0, 1, 0, 0], rel: '<=', rhs: 300 },
+                    { label: 'Air capacity', coefs: [0, 0, 1, 0], rel: '<=', rhs: 100 },
+                    { label: 'Ship capacity', coefs: [0, 0, 0, 1], rel: '<=', rhs: 500 }
+                ],
+                domain: 'No negative shipments',
+                best: { x: [200, 300, 100, 0], z: 1700 }
+            },
+            takeaways: [
+                'Sort the data by role: what is optimized goes in the objective, what is limited goes in constraints.',
+                'A constraint contains only the variables it talks about. The others have a coefficient of 0.',
+                'A percentage of a fixed total is just a number: 30% of 600 = 180.'
+            ]
+        },
+
+        /* ------------------------------------------------------------------ */
+        5: {
+            idea: 'building a larger model straight from a table, and spotting a constraint that does no work',
+            varNames: { x1: 'wheat', x2: 'corn', x3: 'soybeans', x4: 'cotton' },
+            fields: {
+                obj: { keys: ['400x1+600x2+500x3+700x4'], piece: 'obj', coefHint: 'Use the Profit/acre column.' },
+                c1: { keys: ['x1+x2+x3+x4<=100'], piece: 'c1', relHint: 'The left side looks right, but the symbol is not. The farmer has 100 acres but nothing says all of it must be planted, so use <b>&lt;=</b>.', rhsHint: 'How many acres does the farmer have?', coefHint: 'Each acre of any crop uses exactly one acre of land.' },
+                c2: { keys: ['1000x1+1500x2+1200x3+2000x4<=120000'], piece: 'c2', coefHint: 'Use the Water column (gallons per acre).', rhsHint: 'How many gallons of water are available?' },
+                c3: { keys: ['5x1+8x2+6x3+10x4<=700'], piece: 'c3', coefHint: 'Use the Labor column (hours per acre).', rhsHint: 'How many labor hours are available?' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables',
+                    read: 'A farmer has 100 acres to plant <b>four crops</b>: wheat, corn, soybeans, cotton.',
+                    think: 'Every number in the table is "per acre". That is a strong hint about the unit of the variables: the farmer decides how many <b>acres</b> to give each crop.',
+                    rowHead: ['Decision', 'Symbol', 'Meaning'],
+                    rows: [['Acres of wheat?', 'x₁', 'acres planted with wheat'], ['Acres of corn?', 'x₂', 'acres of corn'], ['Acres of soybeans?', 'x₃', 'acres of soybeans'], ['Acres of cotton?', 'x₄', 'acres of cotton']],
+                    ask: {
+                        q: 'The table columns are all "per acre". What does that tell you?',
+                        options: [
+                            { t: 'The variables should be measured in acres, so the table entries can be used directly as coefficients', ok: true, why: 'Yes. (Something per acre) × (acres) gives a total. The table is already in the right units.' },
+                            { t: 'The variables should be measured in dollars', why: 'Then "gallons per acre" could not multiply the variable. Match the variable to the "per ___" in the data.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃, x₄ = acres of wheat, corn, soybeans, cotton', cap: 'acres planted with each crop' },
+                    line: 'x₁…x₄ = acres of wheat, corn, soy, cotton'
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: total profit',
+                    read: 'Profit/acre: wheat <b>$400</b>, corn <b>$600</b>, soybeans <b>$500</b>, cotton <b>$700</b>.',
+                    think: 'The goal is the largest total profit. The Profit column gives the coefficients directly.',
+                    rows: [['Wheat earns $400 per acre', '400 × x₁', '400x₁'], ['Corn earns $600 per acre', '600 × x₂', '600x₂'], ['Soybeans earn $500 per acre', '500 × x₃', '500x₃'], ['Cotton earns $700 per acre', '700 × x₄', '700x₄']],
+                    ask: {
+                        q: 'Cotton has the highest profit per acre. Does that mean the best plan is 100 acres of cotton?',
+                        options: [
+                            { t: 'Not necessarily: cotton also uses the most water, labor and fertilizer per acre', ok: true, why: 'Right. 100 acres of cotton would need 200,000 gallons of water, and only 120,000 are available. The objective says what is desirable; the constraints say what is possible.' },
+                            { t: 'Yes, the highest coefficient always wins', why: 'Only if nothing limits it. 100 acres of cotton would need 200,000 gallons of water; there are 120,000.' }
+                        ]
+                    },
+                    build: { sense: 'Maximize Z =', senseCap: 'profit should be as large as possible', lhs: '400x₁ + 600x₂ + 500x₃ + 700x₄', caps: ['total profit in dollars'] },
+                    line: 'Max Z = 400x₁ + 600x₂ + 500x₃ + 700x₄'
+                },
+                {
+                    id: 'c1', tab: 'Land', title: 'Land constraint',
+                    read: 'A farmer has <b>100 acres</b> to plant four crops.',
+                    think: 'Land is not a column in the table, so it is easy to miss. It hides in the first sentence. Each acre of any crop uses one acre of land, so every coefficient is 1.',
+                    ask: {
+                        q: 'Should the land constraint use ≤ or = ?', mono: true,
+                        options: [
+                            { t: '≤', ok: true, why: 'The farmer has 100 acres available; nothing requires planting all of them. If water runs out first, some land may stay empty.' },
+                            { t: '=', why: 'That would force every acre to be planted. The problem only says 100 acres are available, which is a ceiling.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁ + x₂ + x₃ + x₄', rel: '≤', rhs: '100', caps: ['acres planted', 'cannot exceed', 'acres available'] },
+                    check: 'Compare with the investment problem, where the wording was "must equal". The same kind of sum got = there and ≤ here because the words were different.',
+                    line: 'x₁ + x₂ + x₃ + x₄ ≤ 100'
+                },
+                {
+                    id: 'c2', tab: 'Water', title: 'Water constraint',
+                    read: 'Water (gal/acre): wheat <b>1000</b>, corn <b>1500</b>, soybeans <b>1200</b>, cotton <b>2000</b>. Available: <b>120,000 gallons</b>.',
+                    think: 'A resource column: used ≤ available. One column of the table, one constraint.',
+                    rows: [['Wheat needs 1000 gal per acre', '1000 × x₁', '1000x₁'], ['Corn needs 1500', '1500 × x₂', '1500x₂'], ['Soybeans need 1200', '1200 × x₃', '1200x₃'], ['Cotton needs 2000', '2000 × x₄', '2000x₄']],
+                    ask: {
+                        q: 'If all 100 acres were planted with wheat, how much water would be used, and is that allowed?',
+                        options: [
+                            { t: '100,000 gallons, which is allowed', ok: true, why: '1000(100) = 100,000 ≤ 120,000 ✓.' },
+                            { t: '120,000 gallons, exactly the limit', why: '1000 gallons × 100 acres = 100,000 gallons, leaving 20,000 unused.' },
+                            { t: '1,000 gallons', why: 'That is the water for one acre. Multiply by the 100 acres.' }
+                        ]
+                    },
+                    build: { lhs: '1000x₁ + 1500x₂ + 1200x₃ + 2000x₄', rel: '≤', rhs: '120,000', caps: ['gallons used', 'cannot exceed', 'gallons available'] },
+                    line: '1000x₁ + 1500x₂ + 1200x₃ + 2000x₄ ≤ 120,000'
+                },
+                {
+                    id: 'c3', tab: 'Labor', title: 'Labor constraint',
+                    read: 'Labor (hrs/acre): wheat <b>5</b>, corn <b>8</b>, soybeans <b>6</b>, cotton <b>10</b>. Available: <b>700 labor hours</b>.',
+                    think: 'The next resource column, built the same way.',
+                    rows: [['Wheat needs 5 hours per acre', '5 × x₁', '5x₁'], ['Corn needs 8', '8 × x₂', '8x₂'], ['Soybeans need 6', '6 × x₃', '6x₃'], ['Cotton needs 10', '10 × x₄', '10x₄']],
+                    ask: {
+                        q: 'What is the right-hand side of the labor constraint?', mono: true,
+                        options: [
+                            { t: '700', ok: true, why: '700 labor hours are available.' },
+                            { t: '100', why: '100 is the land available. Each resource has its own limit.' },
+                            { t: '6,000', why: '6,000 is the fertilizer available.' }
+                        ]
+                    },
+                    build: { lhs: '5x₁ + 8x₂ + 6x₃ + 10x₄', rel: '≤', rhs: '700', caps: ['labor hours used', 'cannot exceed', 'hours available'] },
+                    line: '5x₁ + 8x₂ + 6x₃ + 10x₄ ≤ 700'
+                },
+                {
+                    id: 'fert', tab: 'Fertilizer', title: 'Fertilizer constraint (and a redundant one)',
+                    read: 'Fertilizer (lbs/acre): wheat <b>50</b>, corn <b>80</b>, soybeans <b>60</b>, cotton <b>100</b>. Available: <b>6,000 lbs</b>.',
+                    think: 'The last column gives 50x₁ + 80x₂ + 60x₃ + 100x₄ ≤ 6,000. Now look closely: every fertilizer number is exactly 10 times the labor number. Divide the fertilizer line by 10 and it reads 5x₁ + 8x₂ + 6x₃ + 10x₄ ≤ 600, the labor expression with a smaller limit.',
+                    cases: [
+                        { html: '<b>Labor</b><br>5x₁ + 8x₂ + 6x₃ + 10x₄ ≤ 700' },
+                        { html: '<b>Fertilizer ÷ 10</b><br>5x₁ + 8x₂ + 6x₃ + 10x₄ ≤ 600' }
+                    ],
+                    ask: {
+                        q: 'Both lines limit the same expression. Which one actually restricts the farmer?',
+                        options: [
+                            { t: 'Fertilizer (≤ 600). Any plan that satisfies it automatically satisfies labor', ok: true, why: 'Right. Labor can never be the limiting factor here, so it is called a redundant constraint. Keep it in the model anyway: it is part of the story, and it would matter if the data changed.' },
+                            { t: 'Labor (≤ 700)', why: '600 is the smaller ceiling. Any plan under 600 is also under 700, so fertilizer is the one that bites.' },
+                            { t: 'They conflict, so the model has no solution', why: 'They do not conflict. One is simply tighter than the other.' }
+                        ]
+                    },
+                    build: { lhs: '50x₁ + 80x₂ + 60x₃ + 100x₄', rel: '≤', rhs: '6,000', caps: ['lbs of fertilizer used', 'cannot exceed', 'lbs available'] },
+                    line: '50x₁ + 80x₂ + 60x₃ + 100x₄ ≤ 6,000'
+                },
+                {
+                    id: 'nn', tab: 'Non-negativity', title: 'Non-negativity',
+                    think: 'Acres cannot be negative. That completes the model: one objective from the Profit column, one constraint per resource, and the sign restrictions.',
+                    ask: {
+                        q: 'Which resource was NOT a column of the table?',
+                        options: [
+                            { t: 'Land', ok: true, why: 'Land came from the opening sentence. Always re-read the text around a table for limits that are not in it.' },
+                            { t: 'Water', why: 'Water was a table column.' },
+                            { t: 'Fertilizer', why: 'Fertilizer was a table column.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁, x₂, x₃, x₄', rel: '≥', rhs: '0', caps: ['acres of every crop', 'are at least', 'zero'] },
+                    line: 'x₁, x₂, x₃, x₄ ≥ 0'
+                }
+            ],
+            plan: {
+                sense: 'max', pre: '$', obj: [400, 600, 500, 700],
+                vars: [{ label: 'x₁ acres wheat', step: 5 }, { label: 'x₂ acres corn', step: 5 }, { label: 'x₃ acres soybeans', step: 5 }, { label: 'x₄ acres cotton', step: 5 }],
+                cons: [
+                    { label: 'Land (acres)', coefs: [1, 1, 1, 1], rel: '<=', rhs: 100 },
+                    { label: 'Water (gallons)', coefs: [1000, 1500, 1200, 2000], rel: '<=', rhs: 120000 },
+                    { label: 'Labor (hours)', coefs: [5, 8, 6, 10], rel: '<=', rhs: 700 },
+                    { label: 'Fertilizer (lbs)', coefs: [50, 80, 60, 100], rel: '<=', rhs: 6000 }
+                ],
+                domain: 'No negative acres',
+                best: { x: [0, 0, 100, 0], z: 50000 }
+            },
+            takeaways: [
+                'Some constraints hide in the text around a table (the 100 acres).',
+                'The crop with the biggest profit per acre is not automatically the best: what matters is profit relative to the scarce resources it uses.',
+                'A redundant constraint is still a correct constraint. Write the model the story describes.'
+            ]
+        }
+    }
+};
+
+</script>
+    <script>
+(function () {
+    'use strict';
+    var L = window.LESSON;
+    var SUBS = '₀₁₂₃₄₅₆₇₈₉';
+
+    /* =====================================================================
+       1. Reading what the learner typed: a small linear-expression parser.
+       Lets the checker accept any equivalent form (terms in any order,
+       both sides swapped, scaled constraints) and say WHAT is wrong.
+       ===================================================================== */
+    function clean(raw) {
+        var s = String(raw).toLowerCase().replace(/\s+/g, '')
+            .replace(/[₀-₉]/g, function (c) { return String(SUBS.indexOf(c)); })
+            .replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=')
+            .replace(/[−–—]/g, '-').replace(/[×·]/g, '*')
+            .replace(/[$_]/g, '');
+        s = s.replace(/(\d),(?=\d{3}(\D|$))/g, '$1');                 // 100,000 -> 100000
+        s = s.replace(/(\d*\.?\d+)%/g, function (m, n) { return String(parseFloat(n) / 100); });
+        s = s.replace(/^(maximize|minimize|maximise|minimise|max|min)/, '').replace(/^z=/, '');
+        return s;
+    }
+
+    function parseSide(str) {
+        var tokens = [], re = /\d*\.?\d+|[a-z]+\d*|[-+*\/()]/y, m;
+        re.lastIndex = 0;
+        while (re.lastIndex < str.length) {
+            m = re.exec(str);
+            if (!m) throw { why: 'syntax' };
+            tokens.push(m[0]);
+        }
+        if (!tokens.length) throw { why: 'syntax' };
+        var pos = 0;
+        function peek() { return tokens[pos]; }
+        function isConst(a) { return Object.keys(a.v).length === 0; }
+        function scale(a, k) {
+            var out = { v: {}, c: a.c * k };
+            Object.keys(a.v).forEach(function (n) { out.v[n] = a.v[n] * k; });
+            return out;
+        }
+        function add(a, b, sign) {
+            var out = { v: {}, c: a.c + sign * b.c };
+            Object.keys(a.v).forEach(function (n) { out.v[n] = a.v[n]; });
+            Object.keys(b.v).forEach(function (n) { out.v[n] = (out.v[n] || 0) + sign * b.v[n]; });
+            return out;
+        }
+        function primary() {
+            var t = tokens[pos++];
+            if (t === undefined) throw { why: 'syntax' };
+            if (t === '(') {
+                var e = expr();
+                if (tokens[pos++] !== ')') throw { why: 'syntax' };
+                return e;
+            }
+            if (/^[\d.]/.test(t)) return { v: {}, c: parseFloat(t) };
+            if (/^[a-z]/.test(t)) { var o = { v: {}, c: 0 }; o.v[t] = 1; return o; }
+            throw { why: 'syntax' };
+        }
+        function unary() {
+            if (peek() === '-') { pos++; return scale(unary(), -1); }
+            if (peek() === '+') { pos++; return unary(); }
+            return primary();
+        }
+        function term() {
+            var left = unary();
+            while (pos < tokens.length) {
+                var t = peek(), right;
+                if (t === '*') { pos++; right = unary(); }
+                else if (t === '/') {
+                    pos++; right = unary();
+                    if (!isConst(right)) throw { why: 'divide' };
+                    if (right.c === 0) throw { why: 'syntax' };
+                    left = scale(left, 1 / right.c);
+                    continue;
+                }
+                else if (t === '(' || /^[\d.a-z]/.test(t)) { right = primary(); }   // implicit multiplication
+                else break;
+                if (isConst(left)) left = scale(right, left.c);
+                else if (isConst(right)) left = scale(left, right.c);
+                else throw { why: 'nonlinear' };
+            }
+            return left;
+        }
+        function expr() {
+            var left = term();
+            while (peek() === '+' || peek() === '-') {
+                var sign = tokens[pos++] === '+' ? 1 : -1;
+                left = add(left, term(), sign);
+            }
+            return left;
+        }
+        var result = expr();
+        if (pos !== tokens.length) throw { why: 'syntax' };
+        return result;
+    }
+
+    // -> { ok, rel: '<=' | '>=' | '=' | null, a: {var: coef}, b: rhs }  (everything moved to "a·x  rel  b")
+    function parseAnswer(raw) {
+        try {
+            var s = clean(raw);
+            if (!s) return { ok: false, why: 'empty' };
+            var parts = s.split(/<=|>=|<|>|=/);
+            var rels = s.match(/<=|>=|<|>|=/g) || [];
+            if (rels.length > 1) return { ok: false, why: 'syntax' };
+            var out = { ok: true, rel: null, a: {}, b: 0 };
+            if (rels.length === 0) {
+                var e = parseSide(s);
+                out.a = e.v; out.b = -e.c;
+            } else {
+                var l = parseSide(parts[0]), r = parseSide(parts[1]);
+                out.rel = rels[0] === '<' ? '<=' : rels[0] === '>' ? '>=' : rels[0];
+                Object.keys(l.v).forEach(function (n) { out.a[n] = l.v[n]; });
+                Object.keys(r.v).forEach(function (n) { out.a[n] = (out.a[n] || 0) - r.v[n]; });
+                out.b = r.c - l.c;
+            }
+            Object.keys(out.a).forEach(function (n) { if (Math.abs(out.a[n]) < 1e-12) delete out.a[n]; });
+            return out;
+        } catch (err) {
+            return { ok: false, why: (err && err.why) || 'syntax' };
+        }
+    }
+
+    // plain normaliser for answers that are not linear expressions (e.g. "x1, x2 ∈ {0,1}")
+    function norm(raw) {
+        return String(raw).toLowerCase().replace(/\s+/g, '')
+            .replace(/[₀-₉]/g, function (c) { return String(SUBS.indexOf(c)); })
+            .replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[,$_]/g, '');
+    }
+
+    function near(x, y) { return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y)); }
+    function flipRel(r) { return r === '<=' ? '>=' : r === '>=' ? '<=' : r; }
+    function unionVars(u, c) {
+        var seen = {}; Object.keys(u.a).concat(Object.keys(c.a)).forEach(function (n) { seen[n] = 1; });
+        return Object.keys(seen);
+    }
+
+    // is u the same statement as c (allowing scaling and swapped sides)?
+    function sameConstraint(u, c) {
+        var names = unionVars(u, c), lambda = null, i;
+        for (i = 0; i < names.length; i++) {
+            var cu = u.a[names[i]] || 0, cc = c.a[names[i]] || 0;
+            if (Math.abs(cc) < 1e-12 || Math.abs(cu) < 1e-12) { if (Math.abs(cc) > 1e-12 || Math.abs(cu) > 1e-12) return false; continue; }
+            if (lambda === null) lambda = cu / cc;
+            else if (!near(cu, lambda * cc)) return false;
+        }
+        if (lambda === null || !near(u.b, lambda * c.b)) return false;
+        return u.rel === (lambda > 0 ? c.rel : flipRel(c.rel));
+    }
+    function sameObjective(u, c) {
+        return unionVars(u, c).every(function (n) { return near(u.a[n] || 0, c.a[n] || 0); });
+    }
+    function proportional(u, c) {
+        var names = unionVars(u, c), lambda = null;
+        for (var i = 0; i < names.length; i++) {
+            var cu = u.a[names[i]] || 0, cc = c.a[names[i]] || 0;
+            if (Math.abs(cc) < 1e-12 || Math.abs(cu) < 1e-12) return false;
+            if (lambda === null) lambda = cu / cc; else if (!near(cu, lambda * cc)) return false;
+        }
+        return lambda !== null && lambda > 0;
+    }
+
+    function prettyVar(n) { return n.replace(/\d/g, function (d) { return SUBS[+d]; }); }
+    function nameVar(n, names) {
+        var label = names && names[n];
+        return '<b>' + prettyVar(n) + '</b>' + (label ? ' (' + label + ')' : '');
+    }
+    function listVars(arr, names) { return arr.map(function (n) { return nameVar(n, names); }).join(', '); }
+
+    function compare(u, c, flip) {
+        var s = flip ? -1 : 1, d = { extra: [], missing: [], wrong: [] };
+        unionVars(u, c).forEach(function (n) {
+            var cu = s * (u.a[n] || 0), cc = c.a[n] || 0;
+            if (Math.abs(cc) < 1e-12) d.extra.push(n);
+            else if (Math.abs(cu) < 1e-12) d.missing.push(n);
+            else if (!near(cu, cc)) d.wrong.push(n);
+        });
+        d.rhsOk = near(s * u.b, c.b);
+        d.relOk = (flip ? flipRel(u.rel) : u.rel) === c.rel;
+        d.count = d.extra.length + d.missing.length + d.wrong.length;
+        return d;
+    }
+
+    var GENERIC_REL = 'The left side looks right, but the symbol is not. Re-read the wording: "at most / available / capacity / budget" means <b>&lt;=</b>, "at least / minimum / required" means <b>&gt;=</b>, "exactly / must equal" means <b>=</b>.';
+    var FORMAT = 'I could not read that. Write it like <code>2x1 + 4x2 &lt;= 100</code>, using the variable names from the problem and <code>&lt;=</code>, <code>&gt;=</code> or <code>=</code>.';
+
+    // Returns { ok: bool, msg: html }
+    function judge(raw, field, names) {
+        if (!String(raw).trim()) return { ok: false, msg: 'Nothing typed yet. Give it a try, or open the guided build.' };
+        var u = parseAnswer(raw);
+        var typed = norm(raw);
+        var textOk = (field.text || []).some(function (t) {
+            var a = norm(t);
+            return a === typed || (field.loose && typed.indexOf(a) !== -1);
+        }) || (field.test ? !!field.test(typed, u) : false);
+        if (field.kind === 'text') {
+            return textOk ? { ok: true } : { ok: false, msg: field.textHint || 'Not quite. Open the guided build to see how this line is written.' };
+        }
+        var c = parseAnswer(field.keys[0]);
+        if (!u.ok) {
+            if (textOk) return { ok: true };
+            if (u.why === 'divide') return { ok: false, msg: 'You are dividing by an expression that contains variables, which makes the constraint non-linear. Multiply both sides by that denominator first.' };
+            if (u.why === 'nonlinear') return { ok: false, msg: 'Two variables are being multiplied together. In a linear model every term is (a number) × (one variable).' };
+            return { ok: false, msg: FORMAT };
+        }
+        if (field.kind === 'obj') {
+            if (u.rel) return { ok: false, msg: 'An objective is an expression to maximize or minimize, so it has no &lt;=, &gt;= or right-hand side. Type only the expression.' };
+            if (sameObjective(u, c)) return { ok: true };
+        } else {
+            if (!u.rel) return { ok: false, msg: 'A constraint needs three parts: a left side, a symbol (<code>&lt;=</code>, <code>&gt;=</code> or <code>=</code>) and a right side.' };
+            if (field.keys.some(function (k) { return sameConstraint(u, parseAnswer(k)); })) return { ok: true };
+        }
+        if (textOk) return { ok: true };
+
+        // --- say what is wrong, without giving the answer away ---
+        var d = compare(u, c, false);
+        if (field.kind === 'con') { var d2 = compare(u, c, true); if (d2.count < d.count) d = d2; }
+        if (d.extra.length) return { ok: false, msg: listVars(d.extra, names) + (d.extra.length > 1 ? ' do' : ' does') + ' not belong in this one. ' + (field.extraHint || 'Ask which decisions this sentence of the problem is really about.') };
+        if (d.missing.length) return { ok: false, msg: listVars(d.missing, names) + (d.missing.length > 1 ? ' are' : ' is') + ' missing. ' + (field.missHint || 'Every variable that uses or contributes to this quantity needs its own term.') };
+        if (field.kind === 'obj' && proportional(u, c)) return { ok: false, msg: 'Your coefficients are in the right proportions but on the wrong scale. Check the units: ' + (field.scaleHint || 'each coefficient should be the value of ONE unit of that variable.') };
+        if (d.wrong.length > 2) return { ok: false, msg: 'Several coefficients do not match the data. Rebuild it one term at a time: (amount per unit) × (variable). ' + (field.coefHint || '') };
+        if (d.wrong.length) return { ok: false, msg: 'Check the number in front of ' + listVars(d.wrong, names) + '. ' + (field.coefHint || 'It should be the per-unit amount from the matching row of the data.') };
+        if (field.kind === 'con' && !d.relOk) return { ok: false, msg: field.relHint || GENERIC_REL };
+        if (field.kind === 'con' && !d.rhsOk) return { ok: false, msg: 'The variable terms are right. Now check the number that stands on its own. ' + (field.rhsHint || 'It is the limit or requirement stated in the problem.') };
+        return { ok: false, msg: 'Close, but not equivalent to the intended line. Open the guided build to compare.' };
+    }
+
+    /* =====================================================================
+       2. Slide navigation, with a Learn / Practice-only switch
+       ===================================================================== */
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var current = 0;
+    var mode = 'learn';
+    try { mode = localStorage.getItem('optLessonMode') || 'learn'; } catch (e) { /* storage unavailable */ }
+
+    function visible() {
+        return slides.filter(function (s) { return mode === 'learn' || !s.classList.contains('learn-slide'); });
+    }
+    function show(slide) {
+        slides[current].classList.remove('active');
+        current = slides.indexOf(slide);
+        slide.classList.add('active');
+        var vis = visible(), i = vis.indexOf(slide);
+        document.getElementById('current-slide').textContent = i + 1;
+        document.getElementById('total-slides').textContent = vis.length;
+        document.getElementById('progressBar').style.width = ((i + 1) / vis.length * 100) + '%';
+        document.getElementById('prevBtn').disabled = i === 0;
+        document.getElementById('nextBtn').disabled = i === vis.length - 1;
+        updateScore();
+        window.scrollTo(0, 0);
+    }
+    window.changeSlide = function (dir) {
+        var vis = visible(), i = vis.indexOf(slides[current]);
+        if (i === -1) {                                   // current slide was hidden by a mode change
+            i = 0;
+            for (var k = current; k >= 0; k--) { var j = vis.indexOf(slides[k]); if (j !== -1) { i = j; break; } }
+            if (dir < 0) dir = 0;
+        }
+        var target = vis[Math.max(0, Math.min(vis.length - 1, i + dir))];
+        if (target) show(target);
+    };
+    function setMode(m) {
+        mode = m;
+        try { localStorage.setItem('optLessonMode', m); } catch (e) { /* ignore */ }
+        Array.prototype.forEach.call(document.querySelectorAll('.mode-switch button'), function (b) {
+            b.classList.toggle('on', b.getAttribute('data-mode') === m);
+        });
+        var note = document.getElementById('modeNote');
+        if (note) note.innerHTML = m === 'learn'
+            ? 'Each example is taught first: you build the objective and every constraint piece by piece, then write the model yourself.'
+            : 'Guided lessons are hidden. You go straight from each problem to writing the model. You can still open any lesson from the feedback.';
+        if (visible().indexOf(slides[current]) === -1) window.changeSlide(1); else show(slides[current]);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.mode-switch button'), function (b) {
+        b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
+    });
+    document.addEventListener('keydown', function (ev) {
+        var tag = (ev.target && ev.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;   // let people move the cursor while typing
+        if (ev.key === 'ArrowLeft') window.changeSlide(-1);
+        if (ev.key === 'ArrowRight') window.changeSlide(1);
+    });
+
+    /* =====================================================================
+       3. Practice slides: checking answers with specific feedback
+       ===================================================================== */
+    var bestCorrect = {};
+    function maxScore() {
+        var n = 0;
+        Object.keys(L.examples).forEach(function (k) { n += Object.keys(L.examples[k].fields).length; });
+        return n * L.pointsPer;
+    }
+    function totalScore() {
+        var n = 0; Object.keys(bestCorrect).forEach(function (k) { n += bestCorrect[k]; });
+        return n * L.pointsPer;
+    }
+    function updateScore() {
+        var t = document.getElementById('totalScore'), m = document.getElementById('maxScore');
+        if (t) t.textContent = totalScore();
+        if (m) m.textContent = maxScore();
+    }
+    function fieldKind(f) {
+        if (f.kind) return f.kind;
+        if (!f.keys) return 'text';
+        var p = parseAnswer(f.keys[0]);
+        return !p.ok ? 'text' : p.rel ? 'con' : 'obj';
+    }
+    Object.keys(L.examples).forEach(function (n) {
+        var ex = L.examples[n];
+        Object.keys(ex.fields).forEach(function (k) {
+            var f = ex.fields[k];
+            f.kind = fieldKind(f);
+            var input = document.getElementById('ex' + n + '_' + k);
+            if (!input) return;
+            var fb = document.createElement('div');
+            fb.className = 'field-fb';
+            fb.id = 'fb' + n + '_' + k;
+            input.parentNode.appendChild(fb);
+        });
+    });
+
+    window.checkAnswers = function (n) {
+        var ex = L.examples[n], keys = Object.keys(ex.fields), correct = 0;
+        keys.forEach(function (k) {
+            var f = ex.fields[k];
+            var input = document.getElementById('ex' + n + '_' + k);
+            var fb = document.getElementById('fb' + n + '_' + k);
+            var res = judge(input.value, f, ex.varNames);
+            input.classList.toggle('correct', res.ok);
+            input.classList.toggle('incorrect', !res.ok);
+            if (res.ok) {
+                correct++;
+                fb.className = 'field-fb good';
+                fb.innerHTML = '✓ Correct';
+            } else {
+                fb.className = 'field-fb bad';
+                fb.innerHTML = '✗ ' + res.msg + ' <button type="button" class="how-btn">Show me how this is built</button>';
+                fb.querySelector('.how-btn').addEventListener('click', function () { goToLearn(n, f.piece || k); });
+            }
+        });
+        bestCorrect[n] = Math.max(bestCorrect[n] || 0, correct);
+        var pts = correct * L.pointsPer;
+        var box = document.getElementById('feedback' + n);
+        if (correct === keys.length) {
+            box.className = 'feedback show success';
+            box.innerHTML = '<strong>Perfect! 🎉</strong> All ' + keys.length + ' lines are correct (' + pts + ' points). Go on to see the full model and its solution.';
+        } else if (correct > 0) {
+            box.className = 'feedback show partial';
+            box.innerHTML = '<strong>Good effort!</strong> ' + correct + ' of ' + keys.length + ' correct (' + pts + ' points). Read the note under each red box, fix it and check again. Your best attempt is the one that counts.';
+        } else {
+            box.className = 'feedback show error';
+            box.innerHTML = '<strong>Not yet.</strong> Read the note under each box, or open the guided build for any line, then try again.';
+        }
+        updateScore();
+    };
+
+    /* =====================================================================
+       4. Guided lessons: build each model one piece at a time
+       ===================================================================== */
+    var state = {};
+    var CIRCLED = ['①', '②', '③', '④', '⑤', '⑥'];
+
+    function learnSlide(n) { return document.querySelector('.learn-slide[data-learn="' + n + '"]'); }
+
+    function goToLearn(n, pieceId) {
+        var ex = L.examples[n], idx = 0;
+        ex.pieces.forEach(function (p, i) { if (p.id === pieceId) idx = i; });
+        state[n].idx = idx;
+        if (mode !== 'learn') setMode('learn');
+        renderPiece(n);
+        show(learnSlide(n));
+    }
+
+    function renderLearn(n) {
+        var slide = learnSlide(n), ex = L.examples[n];
+        state[n] = { idx: 0, done: {}, tries: {} };
+        var recap = slide.previousElementSibling.querySelector('.problem-box');
+        slide.innerHTML =
+            '<h1>Example ' + n + ': Build the Model Step by Step</h1>' +
+            '<span class="learn-badge">🎓 Guided lesson</span>' +
+            (ex.idea ? '<span class="new-idea">New in this example: ' + ex.idea + '</span>' : '') +
+            '<details class="recap"><summary>📋 Show the problem again</summary><div class="recap-body">' + (recap ? recap.innerHTML : '') + '</div></details>' +
+            '<div class="learn-layout"><div class="learn-main"><div class="piece-tabs"></div><div class="piece-card"></div></div>' +
+            '<aside class="model-panel"><h3>Your model so far</h3><div class="mp-sub">Each piece you finish is added here.</div><div class="model-lines"></div></aside></div>';
+        renderPiece(n);
+    }
+
+    function sub(label, body, extraClass) {
+        return '<div class="sub ' + (extraClass || '') + '"><div class="sub-label">' + label + '</div>' + body + '</div>';
+    }
+
+    function buildHtml(b) {
+        var h = '';
+        if (b.lhs !== undefined) {
+            var caps = b.caps || ['', '', ''];
+            h += '<div class="anatomy">';
+            if (b.sense) h += '<div class="an-part sense"><div class="an-math">' + b.sense + '</div><div class="an-cap">' + (b.senseCap || 'the goal') + '</div></div>';
+            h += '<div class="an-part lhs"><div class="an-math">' + b.lhs + '</div><div class="an-cap">' + caps[0] + '</div></div>';
+            if (b.rel) {
+                h += '<div class="an-part rel"><div class="an-math">' + b.rel + '</div><div class="an-cap">' + caps[1] + '</div></div>';
+                h += '<div class="an-part rhs"><div class="an-math">' + b.rhs + '</div><div class="an-cap">' + caps[2] + '</div></div>';
+            }
+            h += '</div>';
+        }
+        if (b.expr) h += '<div class="anatomy"><div class="an-part whole"><div class="an-math">' + b.expr + '</div>' + (b.cap ? '<div class="an-cap">' + b.cap + '</div>' : '') + '</div></div>';
+        if (b.alt) h += '<div class="alt-form">' + b.alt + '</div>';
+        return h;
+    }
+
+    function renderPiece(n) {
+        var slide = learnSlide(n), ex = L.examples[n], st = state[n];
+        var total = ex.pieces.length, isWrap = st.idx >= total;
+
+        // tabs
+        var tabs = slide.querySelector('.piece-tabs');
+        tabs.innerHTML = '';
+        ex.pieces.concat([{ id: '_wrap', tab: ex.plan ? '🧪 Test a plan' : '🏁 Wrap-up' }]).forEach(function (p, i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'piece-tab' + (i === st.idx ? ' current' : '') + (st.done[p.id] ? ' done' : '');
+            b.innerHTML = (st.done[p.id] ? '✓ ' : '') + p.tab;
+            b.addEventListener('click', function () { st.idx = i; renderPiece(n); });
+            tabs.appendChild(b);
+        });
+
+        // model so far
+        var lines = slide.querySelector('.model-lines');
+        lines.innerHTML = ex.pieces.map(function (p) {
+            if (!st.done[p.id]) return '<div class="model-line todo"><span class="ml-tag">' + p.tab + '</span>…</div>';
+            var body = [].concat(p.line).join('<br>');
+            return '<div class="model-line' + (st.fresh === p.id ? ' fresh' : '') + '"><span class="ml-tag">' + p.tab + '</span>' + body + '</div>';
+        }).join('');
+        st.fresh = null;
+
+        var card = slide.querySelector('.piece-card');
+        if (isWrap) { renderWrap(n, card); return; }
+
+        var p = ex.pieces[st.idx], done = !!st.done[p.id], step = 0, html = '';
+        html += '<div class="piece-step">Piece ' + (st.idx + 1) + ' of ' + total + '</div><h2>' + p.title + '</h2>';
+        if (p.read) html += sub(CIRCLED[step++] + ' Read the problem', '<blockquote>' + p.read + '</blockquote>');
+        var think = '<p>' + p.think + '</p>';
+        if (p.rows) {
+            var head = p.rowHead || ['What the problem says', 'Per unit × variable', 'Term'];
+            think += '<table class="term-table"><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
+                p.rows.map(function (r) {
+                    return '<tr>' + r.map(function (c, i) { return '<td' + (i === r.length - 1 ? ' class="t"' : '') + '>' + c + '</td>'; }).join('') + '</tr>';
+                }).join('') + '</table>';
+        }
+        if (p.cases) think += '<div class="cases">' + p.cases.map(function (c) { return '<div class="case ' + (c.cls || '') + '">' + c.html + '</div>'; }).join('') + '</div>';
+        html += sub(CIRCLED[step++] + ' Translate it into math', think);
+        html += sub(CIRCLED[step++] + ' Your turn', '<p class="q">' + p.ask.q + '</p><div class="opts"></div><div class="ask-fb"></div>', 'ask');
+        html += sub(CIRCLED[step++] + ' Put it together', buildHtml(p.build), 'build' + (done ? '' : ' locked'));
+        if (p.check) html += sub(CIRCLED[step++] + ' Sanity check', '<p>' + p.check + '</p>', 'check' + (done ? '' : ' locked'));
+        html += '<div class="piece-nav"><button type="button" class="pn-back">← Previous piece</button><button type="button" class="pn-next primary">' +
+            (st.idx === total - 1 ? (ex.plan ? 'Test a plan →' : 'Wrap up →') : 'Next piece →') + '</button></div>';
+        card.innerHTML = html;
+
+        var opts = card.querySelector('.opts'), fb = card.querySelector('.ask-fb');
+        function finish(msg) {
+            st.done[p.id] = true; st.fresh = p.id;
+            renderPiece(n);
+            var again = learnSlide(n).querySelector('.ask-fb');
+            again.className = 'ask-fb good'; again.innerHTML = msg;
+        }
+        p.ask.options.forEach(function (o) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'opt' + (p.ask.mono ? ' mono' : '');
+            b.innerHTML = o.t;
+            if (done) { b.disabled = true; if (o.ok) b.classList.add('right'); }
+            b.addEventListener('click', function () {
+                if (o.ok) { finish('✓ ' + o.why); return; }
+                b.classList.add('wrong'); b.disabled = true;
+                st.tries[p.id] = (st.tries[p.id] || 0) + 1;
+                fb.className = 'ask-fb bad';
+                fb.innerHTML = '✗ ' + o.why + '<br><button type="button" class="link-btn">Show me the answer</button>';
+                fb.querySelector('.link-btn').addEventListener('click', function () {
+                    var right = p.ask.options.filter(function (x) { return x.ok; })[0];
+                    finish('The answer is <b>' + right.t + '</b>. ' + right.why);
+                });
+            });
+            opts.appendChild(b);
+        });
+        var back = card.querySelector('.pn-back'), next = card.querySelector('.pn-next');
+        back.disabled = st.idx === 0;
+        back.addEventListener('click', function () { st.idx--; renderPiece(n); });
+        next.addEventListener('click', function () { st.idx++; renderPiece(n); });
+    }
+
+    function fmt(x) { return (Math.round(x * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+
+    function renderWrap(n, card) {
+        var ex = L.examples[n], st = state[n];
+        var allDone = ex.pieces.every(function (p) { return st.done[p.id]; });
+        var html = '<div class="piece-step">' + (allDone ? 'Model complete' : 'Wrap-up') + '</div>';
+        if (ex.plan) {
+            var P = ex.plan;
+            html += '<h2>Test a plan against your model</h2>' +
+                '<p style="line-height:1.6">A model is a machine for judging plans. Type any plan below: each constraint row tells you whether the plan is allowed, and Z tells you how good it is. The optimal solution is simply the allowed plan with the ' + (P.sense === 'max' ? 'largest' : 'smallest') + ' Z.</p>' +
+                '<div class="plan-inputs">' + P.vars.map(function (v, i) {
+                    return '<label>' + v.label + '<input type="number" min="0" step="' + (v.step || 1) + '" data-i="' + i + '" value="0"></label>';
+                }).join('') + '</div>' +
+                '<table class="plan-table"><thead><tr><th>Constraint</th><th style="text-align:right">Your plan gives</th><th></th><th style="text-align:right">Limit</th><th>Status</th></tr></thead><tbody></tbody></table>' +
+                '<div class="plan-verdict"></div>' +
+                '<div class="plan-actions"><button type="button" class="pl-best">Load the optimal plan</button><button type="button" class="pl-clear">Clear</button></div>';
+        } else {
+            html += '<h2>What to remember</h2>';
+        }
+        if (ex.takeaways) html += sub('Key ideas from this example', '<ul>' + ex.takeaways.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>');
+        html += '<div class="piece-nav"><button type="button" class="pn-back">← Previous piece</button><button type="button" class="pn-next primary">Now write it yourself →</button></div>';
+        card.innerHTML = html;
+        card.querySelector('.pn-back').addEventListener('click', function () { st.idx--; renderPiece(n); });
+        card.querySelector('.pn-next').addEventListener('click', function () { window.changeSlide(1); });
+        if (!ex.plan) return;
+
+        var Pl = ex.plan, inputs = Array.prototype.slice.call(card.querySelectorAll('.plan-inputs input'));
+        function recompute() {
+            var x = inputs.map(function (el) { var v = parseFloat(el.value); return isNaN(v) ? 0 : v; });
+            var broken = [], rows = '';
+            Pl.cons.forEach(function (c) {
+                var lhs, rhs, lhsText, rhsText;
+                if (c.calc) { var r = c.calc(x); lhs = r.lhs; rhs = r.rhs; lhsText = r.lhsText || fmt(lhs); rhsText = r.rhsText || fmt(rhs); }
+                else { lhs = c.coefs.reduce(function (s, k, i) { return s + k * x[i]; }, 0); rhs = c.rhs; lhsText = fmt(lhs); rhsText = fmt(rhs); }
+                var tol = 1e-7 * Math.max(1, Math.abs(rhs));
+                var ok = c.rel === '<=' ? lhs <= rhs + tol : c.rel === '>=' ? lhs >= rhs - tol : Math.abs(lhs - rhs) <= tol;
+                if (!ok) broken.push(c.label);
+                rows += '<tr class="' + (ok ? 'ok' : 'bad') + '"><td>' + c.label + '</td><td class="num">' + lhsText + '</td><td class="num">' +
+                    (c.rel === '<=' ? '≤' : c.rel === '>=' ? '≥' : '=') + '</td><td class="num">' + rhsText + '</td><td class="st">' + (ok ? '✓ satisfied' : '✗ violated') + '</td></tr>';
+            });
+            var domOk = x.every(function (v, i) {
+                var d = Pl.vars[i];
+                return v >= 0 && (!d.int || Math.abs(v - Math.round(v)) < 1e-9) && (d.max === undefined || v <= d.max);
+            });
+            rows += '<tr class="' + (domOk ? 'ok' : 'bad') + '"><td>' + Pl.domain + '</td><td class="num" colspan="3"></td><td class="st">' + (domOk ? '✓ satisfied' : '✗ violated') + '</td></tr>';
+            if (!domOk) broken.push(Pl.domain);
+            card.querySelector('.plan-table tbody').innerHTML = rows;
+            var z = Pl.obj.reduce(function (s, k, i) { return s + k * x[i]; }, 0);
+            var zText = (Pl.pre || '') + fmt(z) + (Pl.post || ''), bestText = (Pl.pre || '') + fmt(Pl.best.z) + (Pl.post || '');
+            var v = card.querySelector('.plan-verdict');
+            if (broken.length) {
+                v.className = 'plan-verdict bad';
+                v.innerHTML = '<b>Not allowed.</b> This plan breaks: ' + broken.join('; ') + '. (Its Z would be ' + zText + ', but an infeasible plan does not count.)';
+            } else if (near(z, Pl.best.z)) {
+                v.className = 'plan-verdict best';
+                v.innerHTML = '<b>Feasible and optimal: Z = ' + zText + '.</b> No allowed plan does better. Look at which rows have no room left: those are the constraints that hold the answer back.';
+            } else {
+                v.className = 'plan-verdict ok';
+                v.innerHTML = '<b>Feasible. Z = ' + zText + '.</b> The best possible is ' + bestText + '. Can you change the plan to get closer without breaking a row?';
+            }
+        }
+        inputs.forEach(function (el) { el.addEventListener('input', recompute); });
+        card.querySelector('.pl-best').addEventListener('click', function () { inputs.forEach(function (el, i) { el.value = Pl.best.x[i]; }); recompute(); });
+        card.querySelector('.pl-clear').addEventListener('click', function () { inputs.forEach(function (el) { el.value = 0; }); recompute(); });
+        recompute();
+    }
+
+    /* =====================================================================
+       5. Warm-up drills on the primer slides
+       ===================================================================== */
+    function renderDrill(el) {
+        var D = L.drills[el.getAttribute('data-drill')], idx = 0, firstTry = 0, missed = false;
+        function draw() {
+            if (idx >= D.items.length) {
+                el.innerHTML = '<h3>' + D.title + '</h3><div class="drill-done">Done: ' + firstTry + ' of ' + D.items.length + ' right on the first try.</div>' +
+                    '<button type="button" class="link-btn">Try again</button>';
+                el.querySelector('.link-btn').addEventListener('click', function () { idx = 0; firstTry = 0; draw(); });
+                return;
+            }
+            var it = D.items[idx];
+            missed = false;
+            el.innerHTML = '<h3>' + D.title + '</h3><div class="drill-count">' + D.intro + ' &nbsp;·&nbsp; ' + (idx + 1) + ' of ' + D.items.length + '</div>' +
+                '<div class="drill-prompt">' + it.prompt + '</div><div class="opts"></div><div class="ask-fb"></div>';
+            var opts = el.querySelector('.opts'), fb = el.querySelector('.ask-fb');
+            it.options.forEach(function (text, i) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'opt' + (D.mono ? ' mono' : ''); b.innerHTML = text;
+                b.addEventListener('click', function () {
+                    if (i === it.answer) {
+                        if (!missed) firstTry++;
+                        Array.prototype.forEach.call(opts.children, function (c) { c.disabled = true; });
+                        b.classList.add('right');
+                        fb.className = 'ask-fb good';
+                        fb.innerHTML = '✓ ' + it.why + '<br><button type="button" class="link-btn">' + (idx === D.items.length - 1 ? 'Finish' : 'Next one →') + '</button>';
+                        fb.querySelector('.link-btn').addEventListener('click', function () { idx++; draw(); });
+                    } else {
+                        missed = true; b.classList.add('wrong'); b.disabled = true;
+                        fb.className = 'ask-fb bad'; fb.innerHTML = '✗ Not that one. ' + (it.nudge || 'Think about whether the number is a ceiling, a floor or an exact target.');
+                    }
+                });
+                opts.appendChild(b);
+            });
+        }
+        draw();
+    }
+
+    /* ---------- start ---------- */
+    // mix up the answer choices so the right one is not always in the same place
+    Object.keys(L.examples).forEach(function (n) {
+        L.examples[n].pieces.forEach(function (p) {
+            var o = p.ask.options;
+            for (var i = o.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t;
+            }
+        });
+    });
+    Object.keys(L.examples).forEach(function (n) { if (learnSlide(n)) renderLearn(n); });
+    Array.prototype.forEach.call(document.querySelectorAll('.drill[data-drill]'), renderDrill);
+    setMode(mode);
+    show(slides[0]);
+
+    // exposed for testing
+    window.__lesson = { parseAnswer: parseAnswer, judge: judge, state: state };
+})();
+</script>
+</body>
+</html>

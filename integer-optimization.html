@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integer & Combinatorial Optimization Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .slide-container {
+            background: white;
+            width: 100%;
+            max-width: 1100px;
+            min-height: 650px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 50px;
+            min-height: 650px;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .slide h1 {
+            color: #667eea;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #764ba2;
+            padding-bottom: 15px;
+        }
+
+        .slide h2 {
+            color: #764ba2;
+            font-size: 1.6rem;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .slide h3 {
+            color: #667eea;
+            font-size: 1.2rem;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .problem-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 5px solid #764ba2;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .easy {
+            background: #4caf50;
+            color: white;
+        }
+
+        .medium {
+            background: #ff9800;
+            color: white;
+        }
+
+        .hard {
+            background: #f44336;
+            color: white;
+        }
+
+        .input-section {
+            background: #fff9e6;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #ff9800;
+        }
+
+        .question {
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .question label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .question input, .question textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Courier New', monospace;
+            transition: border-color 0.3s;
+        }
+
+        .question textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .question input:focus, .question textarea:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+
+        .question input.correct, .question textarea.correct {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .question input.incorrect, .question textarea.incorrect {
+            border-color: #f44336;
+            background: #fef5f5;
+        }
+
+        .hint {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .check-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .check-btn:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.success {
+            background: #e8f5e9;
+            border-left: 5px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .feedback.partial {
+            background: #fff9e6;
+            border-left: 5px solid #ff9800;
+            color: #f57c00;
+        }
+
+        .feedback.error {
+            background: #fef5f5;
+            border-left: 5px solid #f44336;
+            color: #c62828;
+        }
+
+        .solution-box {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 5px solid #4caf50;
+        }
+
+        .highlight {
+            background: #fff176;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .navigation {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 50px;
+        }
+
+        .nav-btn {
+            background: #764ba2;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #764ba2;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: #4caf50;
+            transition: width 0.3s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #764ba2;
+            color: white;
+        }
+
+        .title-slide {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 2.8rem;
+            border: none;
+        }
+
+        .title-slide p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-top: 20px;
+        }
+
+        ul {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+
+        li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .score-display {
+            background: #764ba2;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+
+        .formula-display {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.05rem;
+        }
+
+        .constraint {
+            margin: 8px 0 8px 30px;
+        }
+
+        .binary-indicator {
+            background: #e1bee7;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: 600;
+            color: #4a148c;
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .finance {
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+
+        .marketing {
+            background: #ffccbc;
+            color: #bf360c;
+        }
+
+        .supply-chain {
+            background: #bbdefb;
+            color: #0d47a1;
+        }
+
+        :root { --accent: #764ba2; --accent-dark: #5b3a86; --accent-soft: #f1eaf8; }
+
+        /* ===== Guided-lesson additions ===== */
+        .slide { padding-top: 66px; padding-bottom: 120px; }
+        .title-slide:not(.active) { display: none; }   /* the title used to stay visible above every slide */
+
+        .home-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: var(--accent-soft);
+            z-index: 2;
+        }
+        .home-link:hover { background: var(--accent); color: white; }
+
+        .mode-switch {
+            margin-top: 30px;
+            display: inline-flex;
+            border: 2px solid var(--accent);
+            border-radius: 30px;
+            overflow: hidden;
+        }
+        .mode-switch button {
+            border: none;
+            background: white;
+            color: var(--accent);
+            padding: 12px 22px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .mode-switch button.on { background: var(--accent); color: white; }
+        .mode-note { font-size: 0.95rem !important; color: #666; margin-top: 12px !important; max-width: 620px; }
+
+        .learn-badge, .new-idea {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0 8px 8px 0;
+        }
+        .learn-badge { background: var(--accent); color: white; }
+        .new-idea { background: #fff3e0; color: #b45309; }
+
+        /* primer */
+        .recipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+        .recipe-step { background: #f8f9fa; border-radius: 12px; padding: 16px; border-top: 5px solid var(--accent); }
+        .recipe-step .num {
+            display: inline-flex; width: 30px; height: 30px; border-radius: 50%;
+            background: var(--accent); color: white; align-items: center; justify-content: center;
+            font-weight: 700; margin-bottom: 8px;
+        }
+        .recipe-step h3 { margin: 0 0 6px 0; font-size: 1.05rem; }
+        .recipe-step p { font-size: 0.92rem; color: #444; line-height: 1.5; }
+        .recipe-step .becomes { margin-top: 8px; font-weight: 600; color: var(--accent-dark); font-size: 0.92rem; }
+
+        .pattern-table td, .pattern-table th { vertical-align: top; }
+        .pattern-table td.m { font-family: 'Courier New', monospace; font-weight: 700; color: var(--accent-dark); white-space: nowrap; }
+
+        /* anatomy of an expression */
+        .anatomy { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 12px 0 4px; }
+        .an-part { border-radius: 10px; padding: 10px 14px; text-align: center; }
+        .an-math { font-family: 'Courier New', monospace; font-size: 1.2rem; font-weight: 700; }
+        .an-cap { font-size: 0.8rem; margin-top: 4px; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .an-part.lhs { background: #e3f2fd; color: #0d47a1; }
+        .an-part.rel { background: #fff3e0; color: #b45309; }
+        .an-part.rhs { background: #e8f5e9; color: #1b5e20; }
+        .an-part.sense { background: #f3e5f5; color: #6a1b9a; }
+        .an-part.whole { background: #e3f2fd; color: #0d47a1; text-align: left; }
+        .alt-form { font-size: 0.9rem; color: #555; margin-top: 6px; }
+        .alt-form code { font-family: 'Courier New', monospace; font-weight: 700; color: #333; }
+
+        /* drill */
+        .drill { background: #f8f9fa; border-radius: 12px; padding: 18px 20px; margin-top: 18px; border-left: 5px solid #ff9800; }
+        .drill h3 { margin-top: 0; }
+        .drill-prompt { font-size: 1.1rem; margin: 10px 0 12px; color: #222; }
+        .drill-count { font-size: 0.85rem; color: #666; }
+        .drill-done { font-weight: 600; color: #2e7d32; margin-top: 8px; }
+
+        .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+        .opt {
+            border: 2px solid #cfd8dc; background: white; border-radius: 8px;
+            padding: 10px 16px; font-size: 0.98rem; cursor: pointer; font-family: inherit;
+            text-align: left; color: #222; transition: all 0.15s ease;
+        }
+        .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+        .opt.mono { font-family: 'Courier New', monospace; font-weight: 700; }
+        .opt.right { border-color: #4caf50; background: #f1f8f4; color: #1b5e20; }
+        .opt.wrong { border-color: #f44336; background: #fef5f5; color: #b71c1c; opacity: 0.8; }
+        .opt:disabled { cursor: default; }
+        .ask-fb { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; line-height: 1.5; display: none; }
+        .ask-fb.good { display: block; background: #e8f5e9; color: #1b5e20; }
+        .ask-fb.bad { display: block; background: #fef5f5; color: #b71c1c; }
+        .link-btn { background: none; border: none; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 0.9rem; font-family: inherit; padding: 0; margin-top: 8px; }
+
+        /* learn slide */
+        .recap { margin: 6px 0 16px; background: #f8f9fa; border-radius: 10px; border-left: 5px solid var(--accent); }
+        .recap summary { cursor: pointer; padding: 10px 16px; font-weight: 600; color: var(--accent-dark); }
+        .recap-body { padding: 0 18px 14px; font-size: 0.95rem; }
+        .recap-body h3 { display: none; }
+
+        .learn-layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+        .piece-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+        .piece-tab {
+            border: 2px solid #cfd8dc; background: white; border-radius: 20px; padding: 6px 13px;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer; color: #546e7a; font-family: inherit;
+        }
+        .piece-tab.current { border-color: var(--accent); background: var(--accent); color: white; }
+        .piece-tab.done:not(.current) { border-color: #4caf50; color: #2e7d32; background: #f1f8f4; }
+
+        .piece-card { border: 2px solid #e0e0e0; border-radius: 14px; padding: 20px 22px; }
+        .piece-step { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #78909c; }
+        .piece-card h2 { margin: 4px 0 6px; font-size: 1.35rem; }
+        .sub { margin-top: 16px; }
+        .sub-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+        .sub p { line-height: 1.6; color: #333; }
+        .sub blockquote {
+            background: #fffde7; border-left: 4px solid #fbc02d; padding: 10px 14px; border-radius: 6px;
+            color: #444; line-height: 1.55; font-size: 0.97rem;
+        }
+        .sub.locked { display: none; }
+        .term-table { margin: 10px 0 0; font-size: 0.92rem; }
+        .term-table th { background: #eceff1; color: #37474f; padding: 7px 10px; }
+        .term-table td { padding: 7px 10px; }
+        .term-table td.t { font-family: 'Courier New', monospace; font-weight: 700; color: #0d47a1; white-space: nowrap; }
+        .cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+        .case { border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; background: #f8f9fa; border: 1px solid #e0e0e0; line-height: 1.5; }
+        .case b { font-family: 'Courier New', monospace; }
+        .case.no { background: #fef5f5; border-color: #ffcdd2; }
+        .case.yes { background: #f1f8f4; border-color: #c8e6c9; }
+        .q { font-weight: 600; margin-bottom: 10px; }
+        .piece-nav { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+        .piece-nav button {
+            border: none; border-radius: 8px; padding: 10px 20px; font-weight: 600; font-size: 0.95rem;
+            cursor: pointer; font-family: inherit; background: #eceff1; color: #37474f;
+        }
+        .piece-nav button.primary { background: #ff9800; color: white; }
+        .piece-nav button.primary:hover { background: #f57c00; }
+        .piece-nav button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .model-panel { background: #263238; color: #eceff1; border-radius: 14px; padding: 16px 18px; position: sticky; top: 10px; }
+        .model-panel h3 { color: #fff; margin: 0 0 4px; font-size: 1rem; }
+        .model-panel .mp-sub { font-size: 0.8rem; color: #90a4ae; margin-bottom: 10px; }
+        .model-line { font-family: 'Courier New', monospace; font-size: 0.86rem; padding: 6px 0; border-bottom: 1px dashed #455a64; line-height: 1.45; word-break: break-word; }
+        .model-line:last-child { border-bottom: none; }
+        .model-line .ml-tag { display: block; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 0.72rem; color: #90a4ae; text-transform: uppercase; letter-spacing: 0.04em; }
+        .model-line.todo { color: #607d8b; font-style: italic; }
+        .model-line.fresh { animation: flash 1.2s ease; }
+        @keyframes flash { from { background: #4caf50; } to { background: transparent; } }
+
+        /* plan tester */
+        .plan-inputs { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+        .plan-inputs label { font-size: 0.85rem; color: #444; display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+        .plan-inputs input { width: 120px; padding: 8px; border: 2px solid #ddd; border-radius: 6px; font-size: 1rem; font-family: 'Courier New', monospace; }
+        .plan-inputs input:focus { outline: none; border-color: var(--accent); }
+        .plan-table { font-size: 0.9rem; }
+        .plan-table th { background: #eceff1; color: #37474f; }
+        .plan-table td.num { font-family: 'Courier New', monospace; text-align: right; white-space: nowrap; }
+        .plan-table tr.bad td { background: #fef5f5; color: #b71c1c; }
+        .plan-table tr.ok td.st { color: #2e7d32; font-weight: 700; }
+        .plan-table tr.bad td.st { font-weight: 700; }
+        .plan-verdict { margin-top: 12px; padding: 12px 16px; border-radius: 10px; font-size: 1rem; line-height: 1.5; }
+        .plan-verdict.ok { background: #e8f5e9; color: #1b5e20; }
+        .plan-verdict.bad { background: #fef5f5; color: #b71c1c; }
+        .plan-verdict.best { background: #fff8e1; color: #8d6e00; }
+        .plan-actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .plan-actions button { border: 2px solid var(--accent); background: white; color: var(--accent); border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .plan-actions button:hover { background: var(--accent); color: white; }
+
+        /* per-answer feedback on the practice slides */
+        .field-fb { margin-top: 8px; font-size: 0.92rem; line-height: 1.5; display: none; }
+        .field-fb.good { display: block; color: #2e7d32; font-weight: 600; }
+        .field-fb.bad { display: block; color: #b71c1c; }
+        .field-fb .how-btn {
+            margin-left: 8px; border: 1px solid var(--accent); background: white; color: var(--accent);
+            border-radius: 14px; padding: 2px 10px; font-size: 0.82rem; cursor: pointer; font-family: inherit; font-weight: 600;
+        }
+        .field-fb .how-btn:hover { background: var(--accent); color: white; }
+        .format-tip { font-size: 0.88rem; color: #666; margin-bottom: 6px; }
+        .format-tip code { font-family: 'Courier New', monospace; background: #fff; padding: 1px 5px; border-radius: 4px; border: 1px solid #e0e0e0; }
+        .verify-note { font-size: 0.9rem; color: #555; margin-top: 10px; line-height: 1.5; }
+
+        @media (max-width: 900px) {
+            .learn-layout { grid-template-columns: 1fr; }
+            .model-panel { position: static; }
+            .recipe { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .slide { padding: 60px 20px 120px; }
+            .navigation { padding: 0 20px; }
+            .slide h1 { font-size: 1.6rem; }
+            .recipe { grid-template-columns: 1fr; }
+            .piece-card { padding: 16px; }
+            table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <a class="home-link" href="index.html">← All lessons</a>
+        <div class="slide-counter">
+            <span id="current-slide">1</span> / <span id="total-slides">16</span>
+        </div>
+
+        <!-- Slide 1: Title -->
+        <div class="slide active title-slide">
+            <h1>Integer & Combinatorial Optimization</h1>
+            <p>5 Problems: Finance, Marketing & Supply Chain</p>
+            <p style="margin-top: 30px; font-size: 1rem;">Learn how each model is built, then build it yourself. Easy, Medium & Hard levels.</p>
+            <div class="mode-switch"><button type="button" data-mode="learn">🎓 Learn, then practice</button><button type="button" data-mode="practice">✏️ Practice only</button></div>
+            <p class="mode-note" id="modeNote"></p>
+            <p style="margin-top: 20px; font-size: 0.9rem; color: #999;">Use arrow keys or buttons to navigate</p>
+        </div>
+
+        <!-- Primer 1: what changes -->
+        <div class="slide learn-slide">
+            <h1>What Changes in Integer Models</h1>
+            <span class="learn-badge">🎓 Start here</span>
+            <p style="line-height: 1.6; margin-top: 6px;">The four questions from Lesson 1 still build every model: <strong>What can I decide? What am I trying to achieve? What limits me? What values make sense?</strong> What changes is the last one. Some decisions only make sense as whole numbers, or as a plain yes or no.</p>
+            <table class="pattern-table">
+                <tr><th>Variable type</th><th>Allowed values</th><th>Use it for</th><th>In this lesson</th></tr>
+                <tr><td><strong>Continuous</strong></td><td class="m">x ≥ 0</td><td>Quantities that can be split: dollars, gallons, units shipped</td><td>Shipments, production, inventory</td></tr>
+                <tr><td><strong>Integer</strong></td><td class="m">0, 1, 2, 3, …</td><td>Things that come in whole units</td><td>Ads, bond lots</td></tr>
+                <tr><td><strong>Binary</strong></td><td class="m">0 or 1</td><td>Yes/no decisions: do it or not</td><td>Fund a project, use a platform, open a warehouse, run a setup</td></tr>
+            </table>
+            <h2>Why binary variables are so useful</h2>
+            <p style="line-height: 1.6;">A 0/1 variable is a <strong>switch</strong>. Multiply a number by it and the number is turned on or off:</p>
+            <div class="anatomy" style="margin-top: 12px;">
+                <div class="an-part lhs"><div class="an-math">200,000 × x₁</div><div class="an-cap">NPV of Project A,<br>counted only if x₁ = 1</div></div>
+                <div class="an-part rel"><div class="an-math">x ≤ 10 × y</div><div class="an-cap">up to 10 ads if y = 1,<br>none if y = 0</div></div>
+                <div class="an-part rhs"><div class="an-math">100,000 × y₁</div><div class="an-cap">fixed cost of a warehouse,<br>paid only if it opens</div></div>
+            </div>
+            <p class="verify-note">That one idea lets a linear model express logic: "if", "only if", "either/or", "at most one". The next slide collects the patterns; the examples then build them one at a time.</p>
+        </div>
+
+        <!-- Primer 2: patterns -->
+        <div class="slide learn-slide">
+            <h1>Six Patterns with 0/1 Variables</h1>
+            <span class="learn-badge">🎓 Start here</span>
+            <table class="pattern-table">
+                <tr><th>What the problem says</th><th>How to write it</th><th>Why it works</th></tr>
+                <tr><td>At most one of A and B</td><td class="m">x₁ + x₂ ≤ 1</td><td>A sum of 0/1 variables counts how many were chosen.</td></tr>
+                <tr><td>Exactly k of these n options</td><td class="m">x₁ + … + xₙ = k</td><td>Same count, set equal to k (or ≥ k for "at least k").</td></tr>
+                <tr><td>If A is chosen, C must be chosen</td><td class="m">x₁ ≤ x₃</td><td>Of the four 0/1 combinations, only "A = 1, C = 0" fails.</td></tr>
+                <tr><td>Quantity x is possible only if switch y is on (at most U)</td><td class="m">x ≤ U·y</td><td>y = 1 gives x ≤ U. y = 0 gives x ≤ 0, so x = 0.</td></tr>
+                <tr><td>If the switch is on, at least L</td><td class="m">x ≥ L·y</td><td>y = 1 gives x ≥ L. y = 0 gives x ≥ 0, which asks nothing.</td></tr>
+                <tr><td>A fixed cost F is paid if anything is done</td><td class="m">+ F·y in the objective</td><td>Used together with x ≤ U·y, so doing anything requires y = 1.</td></tr>
+            </table>
+            <p class="verify-note"><strong>How to check any logical constraint:</strong> substitute every 0/1 combination and see which ones pass. The ones that fail should be exactly the situations the rule forbids.</p>
+            <div class="drill" data-drill="patterns"></div>
+        </div>
+
+
+        <!-- Example 1: Problem Statement (EASY - Finance) -->
+        <div class="slide">
+            <h1>Example 1: Capital Budgeting</h1>
+            <span class="difficulty-badge easy">EASY</span>
+            <span class="category-tag finance">Finance</span>
+            
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>A company has a $500,000 budget to invest in projects. Each project must be either fully funded or not funded at all (binary decision).</p>
+                
+                <table>
+                    <tr>
+                        <th>Project</th>
+                        <th>Investment Required</th>
+                        <th>Expected NPV</th>
+                    </tr>
+                    <tr><td>A</td><td>$150,000</td><td>$200,000</td></tr>
+                    <tr><td>B</td><td>$200,000</td><td>$300,000</td></tr>
+                    <tr><td>C</td><td>$180,000</td><td>$250,000</td></tr>
+                    <tr><td>D</td><td>$120,000</td><td>$150,000</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>Additional Constraint:</strong> If Project A is selected, then Project C must also be selected (dependency).</p>
+                <p><strong>Decision Variables:</strong> x₁, x₂, x₃, x₄ ∈ {0,1} (1 = select project, 0 = don't select)</p>
+                <p><strong>Objective:</strong> Maximize total NPV</p>
+            </div>
+        </div>
+
+        <!-- Example 1: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="1"></div>
+
+        <!-- Example 1: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 1: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function:</label>
+                    <input type="text" id="ex1_obj" placeholder="">
+                    <div class="hint">Maximize the total NPV from selected projects</div>
+                </div>
+
+                <div class="question">
+                    <label>2. Budget Constraint:</label>
+                    <input type="text" id="ex1_c1" placeholder="">
+                    <div class="hint">Total investment cannot exceed $500,000</div>
+                </div>
+
+                <div class="question">
+                    <label>3. Dependency Constraint (A → C):</label>
+                    <input type="text" id="ex1_c2" placeholder="">
+                    <div class="hint">If x1=1, then x3 must equal 1. Can write as: x1 <= x3</div>
+                </div>
+
+                <div class="question">
+                    <label>4. Binary Constraints:</label>
+                    <input type="text" id="ex1_c3" placeholder="">
+                    <div class="hint">All variables are binary (0 or 1)</div>
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(1)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback1"></div>
+            </div>
+        </div>
+
+        <!-- Example 1: Solution -->
+        <div class="slide">
+            <h1>Example 1: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Maximize Z = 200,000x₁ + 300,000x₂ + 250,000x₃ + 150,000x₄<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Maximize total NPV. Each project contributes its NPV only if selected (xᵢ = 1).
+                    </div><br>
+                    
+                    <strong>Constraints:</strong><br>
+                    150,000x₁ + 200,000x₂ + 180,000x₃ + 120,000x₄ ≤ 500,000<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Total investment across selected projects cannot exceed the $500,000 budget.
+                    </div><br>
+                    
+                    x₁ ≤ x₃<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Dependency constraint: If Project A is selected (x₁=1), then Project C must be selected (x₃=1). If x₁=0, x₃ can be 0 or 1.
+                    </div><br>
+                    
+                    x₁, x₂, x₃, x₄ ∈ {0, 1}<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Binary variables: Each project is either selected (1) or not selected (0). Cannot partially fund a project.
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <div class="binary-indicator">Binary Integer Programming (BIP) Problem</div>
+                <p><span class="highlight">x₁ = 0 (Don't select A)</span>, <span class="highlight">x₂ = 1 (Select B)</span></p>
+                <p><span class="highlight">x₃ = 1 (Select C)</span>, <span class="highlight">x₄ = 1 (Select D)</span></p>
+                <p style="margin-top: 10px;"><strong>Maximum NPV:</strong> <span class="highlight">Z = $700,000</span></p>
+                <p style="margin-top: 10px; font-size: 0.95rem;">Total Investment: $500,000 (exactly at budget)</p>
+            </div>
+        </div>
+
+        <!-- Example 2: Problem Statement (EASY - Marketing) -->
+        <div class="slide">
+            <h1>Example 2: Media Selection</h1>
+            <span class="difficulty-badge easy">EASY</span>
+            <span class="category-tag marketing">Marketing</span>
+            
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>A company wants to advertise on different media platforms. Each platform requires a minimum purchase if used.</p>
+                
+                <table>
+                    <tr>
+                        <th>Platform</th>
+                        <th>Cost per Ad</th>
+                        <th>Reach per Ad</th>
+                        <th>Min Ads (if used)</th>
+                        <th>Max Ads</th>
+                    </tr>
+                    <tr><td>TV</td><td>$5,000</td><td>100,000</td><td>3</td><td>10</td></tr>
+                    <tr><td>Radio</td><td>$1,000</td><td>20,000</td><td>5</td><td>15</td></tr>
+                    <tr><td>Online</td><td>$800</td><td>15,000</td><td>4</td><td>20</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>Budget:</strong> $80,000</p>
+                <p><strong>Decision Variables:</strong></p>
+                <ul>
+                    <li>x₁, x₂, x₃ = number of ads on TV, Radio, Online</li>
+                    <li>y₁, y₂, y₃ ∈ {0,1} = 1 if platform is used, 0 otherwise</li>
+                </ul>
+                <p><strong>Objective:</strong> Maximize total reach</p>
+            </div>
+        </div>
+
+        <!-- Example 2: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="2"></div>
+
+        <!-- Example 2: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 2: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function:</label>
+                    <input type="text" id="ex2_obj" placeholder="">
+                    <div class="hint">Maximize total audience reach</div>
+                </div>
+
+                <div class="question">
+                    <label>2. Budget Constraint:</label>
+                    <input type="text" id="ex2_c1" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>3. Minimum Ads Constraint for TV (if used):</label>
+                    <textarea id="ex2_c2" placeholder=""></textarea>
+                    <div class="hint">If TV is used (y1=1), then x1 >= 3. Use: x1 >= 3y1</div>
+                </div>
+
+                <div class="question">
+                    <label>4. Maximum Ads Constraint for TV:</label>
+                    <input type="text" id="ex2_c3" placeholder="">
+                    <div class="hint">Link x1 to y1 with upper bound</div>
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(2)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback2"></div>
+            </div>
+        </div>
+
+        <!-- Example 2: Solution -->
+        <div class="slide">
+            <h1>Example 2: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Maximize Z = 100,000x₁ + 20,000x₂ + 15,000x₃<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Maximize total audience reach across all platforms.
+                    </div><br>
+                    
+                    <strong>Constraints:</strong><br>
+                    5,000x₁ + 1,000x₂ + 800x₃ ≤ 80,000<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Total advertising cost cannot exceed $80,000 budget.
+                    </div><br>
+                    
+                    x₁ ≥ 3y₁,  x₂ ≥ 5y₂,  x₃ ≥ 4y₃<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Minimum purchase requirements: If platform is used (yᵢ=1), must buy minimum ads. If not used (yᵢ=0), xᵢ=0.
+                    </div><br>
+                    
+                    x₁ ≤ 10y₁,  x₂ ≤ 15y₂,  x₃ ≤ 20y₃<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Links integer variables (ads) to binary variables (platform selection) and enforces maximum limits.
+                    </div><br>
+                    
+                    x₁, x₂, x₃ ≥ 0 and integer;  y₁, y₂, y₃ ∈ {0, 1}<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → xᵢ must be non-negative integers (number of ads), yᵢ are binary (use platform or not).
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <div class="binary-indicator">Mixed Integer Programming (MIP) Problem</div>
+                <p><span class="highlight">x₁ = 10 TV ads</span>, <span class="highlight">x₂ = 14 Radio ads</span>, <span class="highlight">x₃ = 20 Online ads</span></p>
+                <p><span class="highlight">y₁ = 1 (Use TV)</span>, <span class="highlight">y₂ = 1 (Use Radio)</span>, <span class="highlight">y₃ = 1 (Use Online)</span></p>
+                <p style="margin-top: 10px;"><strong>Maximum Reach:</strong> <span class="highlight">Z = 1,580,000 people</span></p>
+                <p class="verify-note"><strong>Check it:</strong> cost 5,000(10) + 1,000(14) + 800(20) = 50,000 + 14,000 + 16,000 = $80,000, the whole budget. Every platform is within its minimum and maximum. Reach 1,000,000 + 280,000 + 300,000 = 1,580,000.</p>
+            </div>
+        </div>
+
+        <!-- Example 3: Problem Statement (MEDIUM - Supply Chain) -->
+        <div class="slide">
+            <h1>Example 3: Facility Location</h1>
+            <span class="difficulty-badge medium">MEDIUM</span>
+            <span class="category-tag supply-chain">Supply Chain</span>
+            
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>A company must decide which warehouses to open and how to assign customers to warehouses.</p>
+                
+                <table>
+                    <tr>
+                        <th>Warehouse</th>
+                        <th>Fixed Cost</th>
+                        <th>Capacity (units)</th>
+                    </tr>
+                    <tr><td>W1</td><td>$100,000</td><td>500</td></tr>
+                    <tr><td>W2</td><td>$150,000</td><td>800</td></tr>
+                    <tr><td>W3</td><td>$120,000</td><td>600</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>Transportation Costs (per unit):</strong></p>
+                <table>
+                    <tr>
+                        <th></th>
+                        <th>Customer 1 (demand: 300)</th>
+                        <th>Customer 2 (demand: 400)</th>
+                        <th>Customer 3 (demand: 250)</th>
+                    </tr>
+                    <tr><td>W1</td><td>$5</td><td>$8</td><td>$6</td></tr>
+                    <tr><td>W2</td><td>$7</td><td>$4</td><td>$5</td></tr>
+                    <tr><td>W3</td><td>$6</td><td>$7</td><td>$3</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>Decision Variables:</strong></p>
+                <ul>
+                    <li>yᵢ ∈ {0,1} = 1 if warehouse i is opened</li>
+                    <li>xᵢⱼ = units shipped from warehouse i to customer j</li>
+                </ul>
+                <p><strong>Objective:</strong> Minimize total cost (fixed costs + transportation costs). Each customer must receive exactly its demand.</p>
+            </div>
+        </div>
+
+        <!-- Example 3: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="3"></div>
+
+        <!-- Example 3: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 3: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation (use x11, x12, x13 for W1, x21-x23 for W2, x31-x33 for W3):</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function (minimize total cost):</label>
+                    <textarea id="ex3_obj" placeholder=""></textarea>
+                    <div class="hint">Include fixed costs (for y variables) + transportation costs (for x variables)</div>
+                </div>
+
+                <div class="question">
+                    <label>2. Demand Constraint for Customer 1 (must receive exactly 300 units):</label>
+                    <input type="text" id="ex3_c1" placeholder="">
+                </div>
+
+                <div class="question">
+                    <label>3. Capacity Constraint for Warehouse 1 (can't exceed 500 units):</label>
+                    <textarea id="ex3_c2" placeholder=""></textarea>
+                    <div class="hint">Total shipments from W1 ≤ 500 only if warehouse is open (y1=1)</div>
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(3)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback3"></div>
+            </div>
+        </div>
+
+        <!-- Example 3: Solution -->
+        <div class="slide">
+            <h1>Example 3: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Minimize Z = 100,000y₁ + 150,000y₂ + 120,000y₃<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;+ 5x₁₁ + 8x₁₂ + 6x₁₃ + 7x₂₁ + 4x₂₂ + 5x₂₃ + 6x₃₁ + 7x₃₂ + 3x₃₃<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Minimize total cost = fixed costs for opening warehouses + variable transportation costs.
+                    </div><br>
+                    
+                    <strong>Constraints:</strong><br>
+                    <strong>Demand Constraints:</strong><br>
+                    x₁₁ + x₂₁ + x₃₁ = 300  (Customer 1)<br>
+                    x₁₂ + x₂₂ + x₃₂ = 400  (Customer 2)<br>
+                    x₁₃ + x₂₃ + x₃₃ = 250  (Customer 3)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Each customer must receive exactly their demand from all warehouses combined.
+                    </div><br>
+                    
+                    <strong>Capacity Constraints:</strong><br>
+                    x₁₁ + x₁₂ + x₁₃ ≤ 500y₁  (W1)<br>
+                    x₂₁ + x₂₂ + x₂₃ ≤ 800y₂  (W2)<br>
+                    x₃₁ + x₃₂ + x₃₃ ≤ 600y₃  (W3)<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Can only ship from a warehouse if it's open (yᵢ=1). If open, total shipments cannot exceed capacity.
+                    </div><br>
+                    
+                    xᵢⱼ ≥ 0;  y₁, y₂, y₃ ∈ {0, 1}<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Shipment quantities are continuous non-negative; warehouse decisions are binary.
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <div class="binary-indicator">Mixed Integer Programming (MIP) Problem</div>
+                <p><span class="highlight">y₁ = 1 (Open W1)</span>, <span class="highlight">y₂ = 0 (Don't open W2)</span>, <span class="highlight">y₃ = 1 (Open W3)</span></p>
+                <p style="margin-top: 10px;"><strong>Shipments:</strong></p>
+                <p>W1 → Customer 1: 300, Customer 2: 50, Customer 3: 0</p>
+                <p>W3 → Customer 1: 0, Customer 2: 350, Customer 3: 250</p>
+                <p style="margin-top: 10px;"><strong>Minimum Total Cost:</strong> <span class="highlight">Z = $225,100</span></p>
+                <p class="verify-note"><strong>Check it:</strong> fixed costs 100,000 + 120,000 = $220,000; transport 5(300) + 8(50) + 7(350) + 3(250) = 1,500 + 400 + 2,450 + 750 = $5,100. W1 ships 350 of 500 and W3 ships 600 of 600. Demand is 950 units, so at least two warehouses are needed, and W1 + W3 is the cheapest pair to open.</p>
+            </div>
+        </div>
+
+        <!-- Example 4: Problem Statement (MEDIUM - Finance) -->
+        <div class="slide">
+            <h1>Example 4: Portfolio with Transaction Lots</h1>
+            <span class="difficulty-badge medium">MEDIUM</span>
+            <span class="category-tag finance">Finance</span>
+            
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>An investor has $1,000,000 to invest in bonds. Bonds must be purchased in lots of $50,000 each.</p>
+                
+                <table>
+                    <tr>
+                        <th>Bond</th>
+                        <th>Return (%)</th>
+                        <th>Risk Score</th>
+                        <th>Min Lots</th>
+                        <th>Max Lots</th>
+                    </tr>
+                    <tr><td>A (Corporate)</td><td>7%</td><td>4</td><td>0</td><td>8</td></tr>
+                    <tr><td>B (Municipal)</td><td>5%</td><td>2</td><td>0</td><td>10</td></tr>
+                    <tr><td>C (Treasury)</td><td>4%</td><td>1</td><td>2</td><td>12</td></tr>
+                    <tr><td>D (High-Yield)</td><td>9%</td><td>7</td><td>0</td><td>6</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>Constraints:</strong></p>
+                <ul>
+                    <li>Must invest at least 80% of available funds</li>
+                    <li>Average risk score cannot exceed 3.5</li>
+                    <li>At least 20% must be in Treasury bonds (C)</li>
+                </ul>
+                <p><strong>Decision Variables:</strong> x₁, x₂, x₃, x₄ = number of lots purchased (integers)</p>
+                <p><strong>Objective:</strong> Maximize total return in dollars</p>
+            </div>
+        </div>
+
+        <!-- Example 4: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="4"></div>
+
+        <!-- Example 4: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 4: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>Enter your formulation:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function (maximize return in dollars):</label>
+                    <input type="text" id="ex4_obj" placeholder="">
+                    <div class="hint">Each lot is $50,000. Return = lot_value × return_percentage</div>
+                </div>
+
+                <div class="question">
+                    <label>2. Minimum Investment Constraint (at least 80% of $1M):</label>
+                    <input type="text" id="ex4_c1" placeholder="">
+                    <div class="hint">Total investment ≥ 800,000</div>
+                </div>
+
+                <div class="question">
+                    <label>3. Risk Constraint (average risk ≤ 3.5):</label>
+                    <textarea id="ex4_c2" placeholder=""></textarea>
+                    <div class="hint">Weighted average: (4x1 + 2x2 + x3 + 7x4)/(x1 + x2 + x3 + x4) ≤ 3.5</div>
+                </div>
+
+                <div class="question">
+                    <label>4. Treasury Minimum Constraint (at least 20% in bond C):</label>
+                    <input type="text" id="ex4_c3" placeholder="">
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(4)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback4"></div>
+            </div>
+        </div>
+
+        <!-- Example 4: Solution -->
+        <div class="slide">
+            <h1>Example 4: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation:</h3>
+                <div class="formula-display">
+                    <strong>Objective Function:</strong><br>
+                    Maximize Z = 3,500x₁ + 2,500x₂ + 2,000x₃ + 4,500x₄<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Each lot is $50,000. Returns: 7% × $50k = $3,500, 5% × $50k = $2,500, etc.
+                    </div><br>
+                    
+                    <strong>Constraints:</strong><br>
+                    50,000(x₁ + x₂ + x₃ + x₄) ≤ 1,000,000<br>
+                    or: x₁ + x₂ + x₃ + x₄ ≤ 20<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Budget: the investor has $1,000,000 = 20 lots. Easy to miss because it is in the first sentence of the problem.
+                    </div><br>
+
+                    50,000(x₁ + x₂ + x₃ + x₄) ≥ 800,000<br>
+                    or: x₁ + x₂ + x₃ + x₄ ≥ 16<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Must invest at least 80% of $1M = $800,000 = 16 lots.
+                    </div><br>
+                    
+                    4x₁ + 2x₂ + x₃ + 7x₄ ≤ 3.5(x₁ + x₂ + x₃ + x₄)<br>
+                    or: 0.5x₁ - 1.5x₂ - 2.5x₃ + 3.5x₄ ≤ 0<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Average risk score cannot exceed 3.5. Multiply both sides by total lots to eliminate division.
+                    </div><br>
+                    
+                    x₃ ≥ 0.2(x₁ + x₂ + x₃ + x₄)<br>
+                    or: -0.2x₁ - 0.2x₂ + 0.8x₃ - 0.2x₄ ≥ 0<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Treasury bonds must be at least 20% of total investment.
+                    </div><br>
+                    
+                    x₁ ≤ 8, x₂ ≤ 10, 2 ≤ x₃ ≤ 12, x₄ ≤ 6<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Individual bond limits and minimum Treasury requirement.
+                    </div><br>
+                    
+                    x₁, x₂, x₃, x₄ ≥ 0 and integer<br>
+                    <div style="color: #555; font-size: 0.95rem; margin-top: 5px;">
+                    → Must purchase whole lots only (integer variables).
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <div class="binary-indicator">Integer Programming (IP) Problem</div>
+                <p><span class="highlight">x₁ = 8 lots ($400k in Corporate)</span>, <span class="highlight">x₂ = 2 lots ($100k in Municipal)</span></p>
+                <p><span class="highlight">x₃ = 6 lots ($300k in Treasury)</span>, <span class="highlight">x₄ = 4 lots ($200k in High-Yield)</span></p>
+                <p style="margin-top: 10px;"><strong>Maximum Return:</strong> <span class="highlight">Z = $63,000</span></p>
+                <p class="verify-note"><strong>Check it:</strong> total 20 lots = $1,000,000 (between 16 and 20 lots); average risk (4·8 + 2·2 + 1·6 + 7·4) / 20 = 70 / 20 = 3.5, exactly at the limit; Treasury 6 / 20 = 30% ≥ 20%. Return 28,000 + 5,000 + 12,000 + 18,000 = $63,000.</p>
+            </div>
+        </div>
+
+        <!-- Example 5: Problem Statement (HARD - Supply Chain) -->
+        <div class="slide">
+            <h1>Example 5: Production Planning with Setup Costs</h1>
+            <span class="difficulty-badge hard">HARD</span>
+            <span class="category-tag supply-chain">Supply Chain</span>
+            
+            <div class="problem-box">
+                <h3>Problem Statement</h3>
+                <p>A factory produces 3 products over 4 time periods. Each product incurs a setup cost if production occurs in that period.</p>
+                
+                <table style="font-size: 0.85rem;">
+                    <tr>
+                        <th>Product</th>
+                        <th>Setup Cost</th>
+                        <th>Variable Cost/unit</th>
+                        <th>Holding Cost/unit/period</th>
+                        <th>Capacity/period</th>
+                    </tr>
+                    <tr><td>P1</td><td>$5,000</td><td>$20</td><td>$2</td><td>500 units</td></tr>
+                    <tr><td>P2</td><td>$8,000</td><td>$30</td><td>$3</td><td>400 units</td></tr>
+                    <tr><td>P3</td><td>$6,000</td><td>$25</td><td>$2.5</td><td>450 units</td></tr>
+                </table>
+                
+                <p style="margin-top: 10px;"><strong>Demand by Period:</strong></p>
+                <table style="font-size: 0.85rem;">
+                    <tr>
+                        <th></th>
+                        <th>Period 1</th>
+                        <th>Period 2</th>
+                        <th>Period 3</th>
+                        <th>Period 4</th>
+                    </tr>
+                    <tr><td>P1</td><td>300</td><td>400</td><td>350</td><td>300</td></tr>
+                    <tr><td>P2</td><td>200</td><td>300</td><td>250</td><td>350</td></tr>
+                    <tr><td>P3</td><td>250</td><td>300</td><td>400</td><td>300</td></tr>
+                </table>
+                
+                <p style="margin-top: 15px;"><strong>Decision Variables:</strong></p>
+                <ul>
+                    <li>xᵢₜ = units of product i produced in period t</li>
+                    <li>Iᵢₜ = inventory of product i at end of period t</li>
+                    <li>yᵢₜ ∈ {0,1} = 1 if product i is produced in period t</li>
+                </ul>
+                <p><strong>Objective:</strong> Minimize total setup + production + holding cost. Demand must be met in every period; initial inventory is 0.</p>
+            </div>
+        </div>
+
+        <!-- Example 5: Guided lesson (rendered by script) -->
+        <div class="slide learn-slide" data-learn="5"></div>
+
+        <!-- Example 5: Interactive Questions -->
+        <div class="slide">
+            <h1>Example 5: Formulate the Problem</h1>
+            <div class="input-section">
+                <h3>This is a complex problem. Focus on Period 1 for Product P1:</h3>
+                <div class="format-tip">Type variables as <code>x1</code>, <code>x2</code>, … and symbols as <code>&lt;=</code>, <code>&gt;=</code>, <code>=</code>. Terms can be in any order, and any equivalent form is accepted.</div>
+                
+                <div class="question">
+                    <label>1. Objective Function Components (general form):</label>
+                    <textarea id="ex5_obj" placeholder=""></textarea>
+                    <div class="hint">Minimize: Setup costs + Production costs + Holding costs</div>
+                </div>
+
+                <div class="question">
+                    <label>2. Inventory Balance for P1 in Period 1:</label>
+                    <input type="text" id="ex5_c1" placeholder="">
+                    <div class="hint">Ending inventory = Beginning inventory + Production - Demand. Initial inventory = 0.</div>
+                </div>
+
+                <div class="question">
+                    <label>3. Setup-Production Link for P1 in Period 1:</label>
+                    <textarea id="ex5_c2" placeholder=""></textarea>
+                    <div class="hint">Can only produce if setup occurs: x11 ≤ M × y11, where M is large number (e.g., 500)</div>
+                </div>
+
+                <button class="check-btn" onclick="checkAnswers(5)">Check My Answers</button>
+                
+                <div class="feedback" id="feedback5"></div>
+            </div>
+        </div>
+
+        <!-- Example 5: Solution -->
+        <div class="slide">
+            <h1>Example 5: Complete Solution</h1>
+            <div class="solution-box">
+                <h3>Correct Formulation (Simplified):</h3>
+                <div class="formula-display" style="font-size: 0.95rem;">
+                    <strong>Objective Function:</strong><br>
+                    Minimize Z = Σ(Setup costs) + Σ(Production costs) + Σ(Holding costs)<br>
+                    = Σᵢ Σₜ [Setup_costᵢ × yᵢₜ + Var_costᵢ × xᵢₜ + Hold_costᵢ × Iᵢₜ]<br>
+                    <div style="color: #555; font-size: 0.9rem; margin-top: 5px;">
+                    → Minimize total cost across all products and periods including fixed setup costs when production occurs.
+                    </div><br>
+                    
+                    <strong>Key Constraints (for each product i, period t):</strong><br>
+                    <strong>1. Inventory Balance:</strong><br>
+                    Iᵢ,ₜ₋₁ + xᵢₜ - Dᵢₜ = Iᵢₜ<br>
+                    <div style="color: #555; font-size: 0.9rem; margin-top: 5px;">
+                    → Inventory flow: Previous inventory + Production - Demand = Ending inventory.
+                    </div><br>
+                    
+                    <strong>2. Setup-Production Linkage:</strong><br>
+                    xᵢₜ ≤ Capacityᵢ × yᵢₜ<br>
+                    <div style="color: #555; font-size: 0.9rem; margin-top: 5px;">
+                    → Can only produce if setup occurs (yᵢₜ=1). If no setup (yᵢₜ=0), then xᵢₜ=0.
+                    </div><br>
+                    
+                    <strong>3. Capacity Constraint:</strong><br>
+                    xᵢₜ ≤ Capacityᵢ<br>
+                    <div style="color: #555; font-size: 0.9rem; margin-top: 5px;">
+                    → Production in each period cannot exceed capacity limit.
+                    </div><br>
+                    
+                    xᵢₜ, Iᵢₜ ≥ 0;  yᵢₜ ∈ {0, 1}<br>
+                    <div style="color: #555; font-size: 0.9rem; margin-top: 5px;">
+                    → Production and inventory are non-negative continuous; setup decisions are binary.
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 25px;">Optimal Solution:</h3>
+                <div class="binary-indicator">Mixed Integer Programming (MIP) - Lot-Sizing Problem</div>
+                <table style="font-size: 0.9rem;">
+                    <tr><th>Product</th><th>Production in periods 1–4</th><th>Ending inventory</th><th>Setups</th><th>Cost</th></tr>
+                    <tr><td>P1</td><td>350, 500, 500, 0</td><td>50, 150, 300, 0</td><td>3</td><td>$43,000</td></tr>
+                    <tr><td>P2</td><td>350, 400, 0, 350</td><td>150, 250, 0, 0</td><td>3</td><td>$58,200</td></tr>
+                    <tr><td>P3</td><td>350, 450, 450, 0</td><td>100, 250, 300, 0</td><td>3</td><td>$50,875</td></tr>
+                </table>
+                <p style="margin-top: 10px;"><strong>Minimum Total Cost:</strong> <span class="highlight">Z = $152,075</span></p>
+                <p class="verify-note"><strong>Check it:</strong> for P1, setups 3 × 5,000 = 15,000; production 1,350 × 20 = 27,000; holding (50 + 150 + 300) × 2 = 1,000; total $43,000. Each product skips one setup by building stock in earlier periods, because one setup costs more than holding those units. Capacity (500, 400, 450 per period) stops it from skipping more.</p>
+            </div>
+        </div>
+
+        <!-- Final Summary Slide -->
+        <div class="slide">
+            <h1>Congratulations! 🎉</h1>
+            <div class="solution-box">
+                <h2>You've completed all 5 Integer Optimization problems!</h2>
+                <p style="margin-top: 20px; font-size: 1.1rem;">You've practiced:</p>
+                <ul style="font-size: 1.05rem; margin-top: 15px;">
+                    <li><strong>Binary Integer Programming (BIP)</strong> - Capital budgeting</li>
+                    <li><strong>Mixed Integer Programming (MIP)</strong> - Media selection, facility location, lot-sizing</li>
+                    <li><strong>Integer Programming (IP)</strong> - Portfolio with lots</li>
+                    <li><strong>Logical constraints</strong> - Dependencies, minimum purchases, setup costs</li>
+                    <li><strong>Applications</strong> - Finance, marketing, and supply chain</li>
+                </ul>
+                
+                <h3 style="margin-top: 30px;">Problem Types by Difficulty:</h3>
+                <p style="margin-top: 10px;"><span class="difficulty-badge easy">EASY</span> Examples 1-2: Basic binary decisions</p>
+                <p style="margin-top: 5px;"><span class="difficulty-badge medium">MEDIUM</span> Examples 3-4: Multiple decision types, complex constraints</p>
+                <p style="margin-top: 5px;"><span class="difficulty-badge hard">HARD</span> Example 5: Multi-period planning with inventory</p>
+                
+                <div class="score-display" style="margin-top: 30px;">
+                    <strong>Total Score: <span id="totalScore">0</span> / <span id="maxScore"></span> points</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+            <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+window.LESSON = {
+    key: 'ip',
+    pointsPer: 3,
+    drills: {
+        patterns: {
+            title: 'Warm-up: match the sentence to the constraint',
+            intro: 'x and y are 0/1 variables unless the sentence says otherwise',
+            mono: true,
+            items: [
+                { prompt: '"Project A may be funded only if Project C is funded." (x₁ = A, x₃ = C)', options: ['x₁ + x₃ ≤ 1', 'x₁ ≤ x₃', 'x₁ = x₃'], answer: 1, why: 'x₁ ≤ x₃ blocks only one case: A = 1 with C = 0.', nudge: 'Try the four 0/1 combinations. Only "A without C" should fail.' },
+                { prompt: '"Projects A and B cannot both be funded."', options: ['x₁ + x₂ ≤ 1', 'x₁ ≤ x₂', 'x₁ + x₂ = 2'], answer: 0, why: 'The sum counts how many are chosen. At most one of the two.', nudge: 'Add the two variables: what does the sum count?' },
+                { prompt: '"Exactly one of the three sites must be chosen."', options: ['y₁ + y₂ + y₃ ≥ 1', 'y₁ + y₂ + y₃ ≤ 1', 'y₁ + y₂ + y₃ = 1'], answer: 2, why: 'A sum of 0/1 variables counts the choices made; "exactly one" sets that count to 1.', nudge: 'The sum of the three variables is the number of sites chosen.' },
+                { prompt: '"If the platform is used (y = 1), buy at most 10 ads (x); if not, buy none."', options: ['x ≤ 10', 'x ≥ 10y', 'x ≤ 10y'], answer: 2, why: 'y = 1 gives x ≤ 10. y = 0 gives x ≤ 0. One line covers both cases.', nudge: 'Substitute y = 0 and y = 1 into each option and read what is left.' },
+                { prompt: '"If the platform is used (y = 1), buy at least 3 ads (x)."', options: ['x ≥ 3y', 'x ≥ 3', 'x ≤ 3y'], answer: 0, why: 'y = 1 gives x ≥ 3. y = 0 gives x ≥ 0, which asks nothing.', nudge: 'Which option stops demanding ads when y = 0?' },
+                { prompt: '"Opening the warehouse costs $100,000, no matter how much it ships." (y = open, x = units shipped)', options: ['add 100,000x to the objective', 'add 100,000y to the objective', 'add the constraint y ≤ 100,000'], answer: 1, why: 'A fixed cost is paid once if the yes/no variable is 1, and not at all if it is 0.', nudge: 'The cost does not depend on the number of units. Which variable is a yes/no?' },
+                { prompt: '"At least two of the four projects must be chosen."', options: ['x₁ + x₂ + x₃ + x₄ = 2', 'x₁ + x₂ + x₃ + x₄ ≤ 2', 'x₁ + x₂ + x₃ + x₄ ≥ 2'], answer: 2, why: 'The sum counts the chosen projects; "at least two" is a floor on that count.', nudge: '"At least" is a floor.' }
+            ]
+        }
+    },
+    examples: {
+        /* ------------------------------------------------------------------ */
+        1: {
+            idea: 'yes/no decisions as 0/1 variables, and an "if A then C" rule',
+            varNames: { x1: 'Project A', x2: 'Project B', x3: 'Project C', x4: 'Project D' },
+            fields: {
+                obj: { keys: ['200000x1+300000x2+250000x3+150000x4'], piece: 'obj', coefHint: 'Use the Expected NPV column (not the investment required).' },
+                c1: { keys: ['150000x1+200000x2+180000x3+120000x4<=500000'], piece: 'c1', coefHint: 'Use the Investment Required column.', relHint: 'The left side looks right, but the symbol is not. A budget is a ceiling on spending, so use <b>&lt;=</b>.', rhsHint: 'What is the total budget?' },
+                c2: {
+                    keys: ['x1<=x3'], piece: 'c2',
+                    relHint: 'The variables are right, but the symbol is not. Try the four 0/1 combinations of x1 and x3: the only one that should fail is A selected (x1 = 1) without C (x3 = 0). C on its own must stay allowed.',
+                    coefHint: 'Try the four 0/1 combinations of x1 and x3 in your constraint. The only one that should fail is "A without C".',
+                    extraHint: 'The dependency involves only Projects A and C.', missHint: 'The dependency links Project A to Project C, so both x1 and x3 must appear.',
+                    rhsHint: 'With x1 on the left and x3 on the right there is no extra number.'
+                },
+                c3: { kind: 'text', piece: 'c3', loose: true, text: ['{01}', 'binary', '0or1', '0/1'], textHint: 'State that every variable can only be 0 or 1, for example: x1, x2, x3, x4 ∈ {0,1} (typing "binary" also works).' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables: a yes/no choice becomes 0 or 1',
+                    read: 'Each project must be either <b>fully funded or not funded at all</b> (binary decision).',
+                    think: 'In Lesson 1 the question was "how much?". Here it is "yes or no?". A yes/no decision is modelled with a <b>binary variable</b>: 1 means yes, 0 means no, and nothing in between is allowed.',
+                    rowHead: ['Decision', 'Symbol', 'Meaning'],
+                    rows: [['Fund Project A?', 'x₁', '1 = yes, 0 = no'], ['Fund Project B?', 'x₂', '1 = yes, 0 = no'], ['Fund Project C?', 'x₃', '1 = yes, 0 = no'], ['Fund Project D?', 'x₄', '1 = yes, 0 = no']],
+                    ask: {
+                        q: 'Why can x₁ not be 0.5?',
+                        options: [
+                            { t: 'It would mean funding half of Project A, which the problem rules out', ok: true, why: 'Right. "Fully funded or not at all" is what makes this an integer problem instead of a linear one.' },
+                            { t: 'Because 0.5 is not a number solvers can use', why: 'Solvers handle 0.5 easily. It is the problem itself that forbids funding half a project.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃, x₄ = 1 if project A, B, C, D is funded, 0 if not', cap: 'one yes/no variable per project' },
+                    line: 'xᵢ = 1 if project i is funded'
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: a 0/1 variable works as a switch',
+                    read: 'Expected NPV: A <b>$200,000</b>, B <b>$300,000</b>, C <b>$250,000</b>, D <b>$150,000</b>. Objective: <b>maximize total NPV</b>.',
+                    think: 'Multiplying a number by a 0/1 variable switches it on or off. 200,000 × x₁ is 200,000 when A is funded (x₁ = 1) and 0 when it is not (x₁ = 0). Add one switched term per project and you get the NPV of whichever projects are chosen.',
+                    rows: [['A adds $200,000 if funded', '200,000 × x₁', '200,000x₁'], ['B adds $300,000 if funded', '300,000 × x₂', '300,000x₂'], ['C adds $250,000 if funded', '250,000 × x₃', '250,000x₃'], ['D adds $150,000 if funded', '150,000 × x₄', '150,000x₄']],
+                    ask: {
+                        q: 'If only B and D are funded (x₂ = x₄ = 1, the others 0), what is Z?',
+                        options: [
+                            { t: '$450,000', ok: true, why: '300,000(1) + 150,000(1) = 450,000. The terms for A and C are multiplied by 0 and vanish.' },
+                            { t: '$900,000', why: 'That is the NPV of all four projects. A and C are switched off (multiplied by 0).' },
+                            { t: '$320,000', why: 'That is the investment required for B and D (200,000 + 120,000). The objective adds their NPVs.' }
+                        ]
+                    },
+                    build: { sense: 'Maximize Z =', senseCap: 'NPV should be as large as possible', lhs: '200,000x₁ + 300,000x₂ + 250,000x₃ + 150,000x₄', caps: ['NPV of the projects that are switched on'] },
+                    line: 'Max Z = 200,000x₁ + 300,000x₂ + 250,000x₃ + 150,000x₄'
+                },
+                {
+                    id: 'c1', tab: 'Budget', title: 'Budget constraint',
+                    read: 'A company has a <b>$500,000 budget</b>. Investment required: A <b>$150,000</b>, B <b>$200,000</b>, C <b>$180,000</b>, D <b>$120,000</b>.',
+                    think: 'The same switch idea, now on the cost side: a project uses its investment only if it is funded. Then it is the familiar "spent ≤ available".',
+                    rows: [['A needs $150,000 if funded', '150,000 × x₁', '150,000x₁'], ['B needs $200,000 if funded', '200,000 × x₂', '200,000x₂'], ['C needs $180,000 if funded', '180,000 × x₃', '180,000x₃'], ['D needs $120,000 if funded', '120,000 × x₄', '120,000x₄']],
+                    ask: {
+                        q: 'Can A, B and C all be funded together?',
+                        options: [
+                            { t: 'No: they need $530,000 and the budget is $500,000', ok: true, why: '150,000 + 200,000 + 180,000 = 530,000 > 500,000. The budget line rejects that combination.' },
+                            { t: 'Yes, they fit in the budget', why: 'Add them: 150,000 + 200,000 + 180,000 = 530,000, which is over $500,000.' }
+                        ]
+                    },
+                    build: { lhs: '150,000x₁ + 200,000x₂ + 180,000x₃ + 120,000x₄', rel: '≤', rhs: '500,000', caps: ['money invested in chosen projects', 'cannot exceed', 'the budget'] },
+                    line: '150,000x₁ + 200,000x₂ + 180,000x₃ + 120,000x₄ ≤ 500,000'
+                },
+                {
+                    id: 'c2', tab: 'Dependency', title: 'Dependency constraint: "if A, then C"',
+                    read: '<b>If Project A is selected, then Project C must also be selected</b> (dependency).',
+                    think: 'A logical rule is turned into algebra by listing every combination and deciding which ones must be forbidden. With two 0/1 variables there are only four cases. The rule forbids exactly one: A chosen without C. We need an inequality that fails for that case and holds for the other three.',
+                    cases: [
+                        { cls: 'yes', html: '<b>x₁ = 0, x₃ = 0</b><br>Neither. Allowed ✓' },
+                        { cls: 'yes', html: '<b>x₁ = 0, x₃ = 1</b><br>C alone. Allowed ✓' },
+                        { cls: 'yes', html: '<b>x₁ = 1, x₃ = 1</b><br>Both. Allowed ✓' },
+                        { cls: 'no', html: '<b>x₁ = 1, x₃ = 0</b><br>A without C. Forbidden ✗' }
+                    ],
+                    ask: {
+                        q: 'Which constraint fails only for "A without C" (x₁ = 1, x₃ = 0)?', mono: true,
+                        options: [
+                            { t: 'x₁ ≤ x₃', ok: true, why: 'Check the four cases: 0 ≤ 0 ✓, 0 ≤ 1 ✓, 1 ≤ 1 ✓, 1 ≤ 0 ✗. Exactly the one we wanted to forbid.' },
+                            { t: 'x₁ = x₃', why: 'Too strong. It also forbids C alone (0 = 1 fails), but the rule only says A needs C, not that C needs A.' },
+                            { t: 'x₁ + x₃ ≤ 1', why: 'That says "not both", which forbids the case A and C together. It is the opposite of a dependency.' },
+                            { t: 'x₁ ≥ x₃', why: 'Backwards: this forbids C without A. Put the project that depends on the other on the small side.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁', rel: '≤', rhs: 'x₃', caps: ['is A funded?', 'can be 1 only when', 'C is funded'], alt: 'The same constraint with the variables on one side: <code>x₁ − x₃ ≤ 0</code>' },
+                    check: 'Pattern to remember: "<b>if P then Q</b>" becomes <b>P ≤ Q</b> for 0/1 variables.',
+                    line: 'x₁ ≤ x₃'
+                },
+                {
+                    id: 'c3', tab: 'Binary', title: 'Binary restriction',
+                    think: 'The last line replaces the non-negativity line of Lesson 1. Instead of "any number from 0 up", each variable is restricted to the two values 0 and 1.',
+                    ask: {
+                        q: 'With four 0/1 variables, how many different funding plans exist in total (before checking any constraint)?', mono: true,
+                        options: [
+                            { t: '16', ok: true, why: 'Two choices for each of four projects: 2 × 2 × 2 × 2 = 16. Small enough to list by hand. With 40 projects it would be about a trillion, which is why solvers exist.' },
+                            { t: '4', why: '4 is the number of projects. Each can be in or out independently: 2⁴ plans.' },
+                            { t: '8', why: '8 would be 2 × 4. The choices multiply: 2 × 2 × 2 × 2.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁, x₂, x₃, x₄', rel: '∈', rhs: '{0, 1}', caps: ['every project variable', 'is one of', 'no or yes'] },
+                    line: 'x₁, x₂, x₃, x₄ ∈ {0, 1}'
+                }
+            ],
+            plan: {
+                sense: 'max', pre: '$', obj: [200000, 300000, 250000, 150000],
+                vars: [{ label: 'x₁ fund A? (0/1)', int: true, max: 1 }, { label: 'x₂ fund B? (0/1)', int: true, max: 1 }, { label: 'x₃ fund C? (0/1)', int: true, max: 1 }, { label: 'x₄ fund D? (0/1)', int: true, max: 1 }],
+                cons: [
+                    { label: 'Budget ($)', coefs: [150000, 200000, 180000, 120000], rel: '<=', rhs: 500000 },
+                    { label: 'A needs C (x₁ ≤ x₃)', calc: function (x) { return { lhs: x[0], rhs: x[2] }; }, rel: '<=' }
+                ],
+                domain: 'Every value is 0 or 1',
+                best: { x: [0, 1, 1, 1], z: 700000 }
+            },
+            takeaways: [
+                'Yes/no decision → binary variable. Multiplying by it switches a number on or off.',
+                '"If P then Q" → P ≤ Q. Find it by listing the four cases and forbidding the bad one.',
+                'A sum of 0/1 variables counts how many things were chosen.'
+            ]
+        },
+
+        /* ------------------------------------------------------------------ */
+        2: {
+            idea: 'pairing a "how many" variable with an on/off variable',
+            varNames: { x1: 'TV ads', x2: 'Radio ads', x3: 'Online ads', y1: 'use TV', y2: 'use Radio', y3: 'use Online' },
+            fields: {
+                obj: { keys: ['100000x1+20000x2+15000x3'], piece: 'obj', coefHint: 'Use the Reach per Ad column.', extraHint: 'Using a platform reaches nobody by itself; only ads do. The y variables stay out of the objective.' },
+                c1: { keys: ['5000x1+1000x2+800x3<=80000'], piece: 'c1', coefHint: 'Use the Cost per Ad column.', relHint: 'The left side looks right, but the symbol is not. A budget is a ceiling, so use <b>&lt;=</b>.', rhsHint: 'What is the advertising budget?', extraHint: 'There is no cost for merely using a platform; only ads cost money.' },
+                c2: { keys: ['x1>=3y1'], piece: 'c2', missHint: 'Without y1 the minimum of 3 would apply even when TV is not used at all. Multiply the 3 by the on/off variable.', coefHint: 'The minimum number of TV ads (if used) multiplies y1.', relHint: 'The pieces are right, but the symbol is not. This line sets a <b>minimum</b>: x1 must be at least 3 when y1 = 1, so use <b>&gt;=</b>.', rhsHint: 'There is no separate number on the right: the 3 is multiplied by y1.' },
+                c3: { keys: ['x1<=10y1'], piece: 'c3', missHint: 'Without y1, ads could be bought on TV while y1 says TV is not used. Multiply the maximum by the on/off variable.', coefHint: 'The maximum number of TV ads multiplies y1.', relHint: 'The pieces are right, but the symbol is not. This line sets a <b>maximum</b>: x1 can be at most 10 when y1 = 1 and must be 0 when y1 = 0, so use <b>&lt;=</b>.', rhsHint: 'There is no separate number on the right: the 10 is multiplied by y1.' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables: two kinds of decision',
+                    read: 'Each platform requires a <b>minimum purchase if used</b>. Min ads (if used): TV 3, Radio 5, Online 4.',
+                    think: 'The rule "buy either 0 ads, or at least 3" is an <b>either/or</b>. No single ≤ or ≥ on x alone can say that, because the allowed values have a gap (1 and 2 are not allowed). The fix is a second variable per platform that records the yes/no decision "do we use this platform at all?".',
+                    rowHead: ['Decision', 'Symbol', 'Type'],
+                    rows: [['How many ads on TV, Radio, Online?', 'x₁, x₂, x₃', 'whole numbers (0, 1, 2, …)'], ['Is TV, Radio, Online used at all?', 'y₁, y₂, y₃', 'binary (0 or 1)']],
+                    ask: {
+                        q: 'Why are the y variables needed?',
+                        options: [
+                            { t: 'To express "zero ads, or at least the minimum", which x alone cannot say', ok: true, why: 'Right. y is the switch between the two cases. The next pieces show how one pair of constraints handles both.' },
+                            { t: 'To charge a fee for using a platform', why: 'There is no usage fee in this problem. The y variables exist only to model the "minimum if used" rule.' },
+                            { t: 'They are not needed; x ≥ 3 would do', why: 'x₁ ≥ 3 would force at least 3 TV ads always, removing the option of not using TV.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃ = number of ads &nbsp;·&nbsp; y₁, y₂, y₃ = 1 if the platform is used', cap: 'a "how many" variable and an "at all?" variable per platform' },
+                    line: ['xᵢ = ads on platform i', 'yᵢ = 1 if platform i is used']
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: total reach',
+                    read: 'Reach per ad: TV <b>100,000</b>, Radio <b>20,000</b>, Online <b>15,000</b>. Objective: <b>maximize total reach</b>.',
+                    think: 'Reach comes from ads: (people reached per ad) × (number of ads). Before writing a term for a variable, ask whether that variable contributes to the quantity at all.',
+                    rows: [['A TV ad reaches 100,000', '100,000 × x₁', '100,000x₁'], ['A radio ad reaches 20,000', '20,000 × x₂', '20,000x₂'], ['An online ad reaches 15,000', '15,000 × x₃', '15,000x₃']],
+                    ask: {
+                        q: 'Do the y variables appear in the objective?',
+                        options: [
+                            { t: 'No. Using a platform reaches nobody by itself; only ads do', ok: true, why: 'Right. A variable belongs in the objective only if it changes the thing being maximized. Here y has a coefficient of 0.' },
+                            { t: 'Yes, each y adds the platform\'s reach', why: 'Reach is per ad and is already counted through x. Adding y terms would count people who were never reached.' }
+                        ]
+                    },
+                    build: { sense: 'Maximize Z =', senseCap: 'reach should be as large as possible', lhs: '100,000x₁ + 20,000x₂ + 15,000x₃', caps: ['total people reached'] },
+                    line: 'Max Z = 100,000x₁ + 20,000x₂ + 15,000x₃'
+                },
+                {
+                    id: 'c1', tab: 'Budget', title: 'Budget constraint',
+                    read: 'Cost per ad: TV <b>$5,000</b>, Radio <b>$1,000</b>, Online <b>$800</b>. Budget: <b>$80,000</b>.',
+                    think: 'Spent ≤ available, with cost per ad × number of ads.',
+                    rows: [['A TV ad costs $5,000', '5,000 × x₁', '5,000x₁'], ['A radio ad costs $1,000', '1,000 × x₂', '1,000x₂'], ['An online ad costs $800', '800 × x₃', '800x₃']],
+                    ask: {
+                        q: 'What does a plan of 10 TV, 15 radio and 4 online ads cost?',
+                        options: [
+                            { t: '$68,200, leaving $11,800 unspent', ok: true, why: '50,000 + 15,000 + 3,200 = 68,200 ≤ 80,000. Feasible, and there is money left to buy more reach.' },
+                            { t: '$80,000 exactly', why: '5,000(10) + 1,000(15) + 800(4) = 68,200.' },
+                            { t: '$6,800', why: 'Multiply each cost by the number of ads: 50,000 + 15,000 + 3,200.' }
+                        ]
+                    },
+                    build: { lhs: '5,000x₁ + 1,000x₂ + 800x₃', rel: '≤', rhs: '80,000', caps: ['total advertising cost', 'cannot exceed', 'the budget'] },
+                    line: '5,000x₁ + 1,000x₂ + 800x₃ ≤ 80,000'
+                },
+                {
+                    id: 'c2', tab: 'Minimum if used', title: 'Minimum-purchase constraint for TV',
+                    read: 'TV: <b>Min Ads (if used) = 3</b>.',
+                    think: 'We want "x₁ ≥ 3" to hold only when TV is used. Multiply the 3 by the switch y₁: the right-hand side becomes 3 when the switch is on and 0 when it is off. Read the constraint once for each value of y₁.',
+                    cases: [
+                        { html: '<b>y₁ = 1</b> (TV used)<br>x₁ ≥ 3(1) → x₁ ≥ 3<br>The minimum applies.' },
+                        { html: '<b>y₁ = 0</b> (TV not used)<br>x₁ ≥ 3(0) → x₁ ≥ 0<br>Asks nothing.' }
+                    ],
+                    ask: {
+                        q: 'If TV is used (y₁ = 1), what does x₁ ≥ 3y₁ become?', mono: true,
+                        options: [
+                            { t: 'x₁ ≥ 3', ok: true, why: 'With the switch on, the minimum purchase is enforced.' },
+                            { t: 'x₁ ≥ 0', why: 'That is what it becomes when y₁ = 0. With y₁ = 1 the right side is 3 × 1.' },
+                            { t: 'x₁ = 3', why: 'It is a minimum, not an exact amount: 3 or more.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁', rel: '≥', rhs: '3y₁', caps: ['TV ads bought', 'at least', '3 if TV is used, 0 if not'] },
+                    check: 'This line alone has a hole: with y₁ = 0 it still allows x₁ = 5. Something must force x₁ to 0 when the switch is off. That is the next piece.',
+                    line: 'x₁ ≥ 3y₁'
+                },
+                {
+                    id: 'c3', tab: 'Maximum / link', title: 'Maximum and linking constraint for TV',
+                    read: 'TV: <b>Max Ads = 10</b>.',
+                    think: 'Use the same trick on the upper limit. Multiplying the maximum by y₁ does two jobs in one line: it caps the ads at 10 when TV is used, and it forces the ads to 0 when TV is not used. This is called a <b>linking constraint</b> because it ties x to its switch.',
+                    cases: [
+                        { html: '<b>y₁ = 1</b> (TV used)<br>x₁ ≤ 10(1) → x₁ ≤ 10<br>The maximum applies.' },
+                        { html: '<b>y₁ = 0</b> (TV not used)<br>x₁ ≤ 10(0) → x₁ ≤ 0<br>No ads possible.' }
+                    ],
+                    ask: {
+                        q: 'If y₁ = 0, how many TV ads does x₁ ≤ 10y₁ allow?',
+                        options: [
+                            { t: 'None', ok: true, why: 'x₁ ≤ 0 together with x₁ ≥ 0 leaves only x₁ = 0. The switch really is off.' },
+                            { t: 'Up to 10', why: 'That is the case y₁ = 1. With y₁ = 0 the right side is 10 × 0 = 0.' },
+                            { t: 'At least 3', why: 'The minimum comes from the other constraint, and only when y₁ = 1.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁', rel: '≤', rhs: '10y₁', caps: ['TV ads bought', 'at most', '10 if TV is used, 0 if not'] },
+                    check: 'Put the pair together. y₁ = 0 gives 0 ≤ x₁ ≤ 0. y₁ = 1 gives 3 ≤ x₁ ≤ 10. Exactly "none, or between 3 and 10".',
+                    line: 'x₁ ≤ 10y₁'
+                },
+                {
+                    id: 'rest', tab: 'Other platforms', title: 'Repeat the pattern for Radio and Online',
+                    read: 'Radio: min <b>5</b>, max <b>15</b>. Online: min <b>4</b>, max <b>20</b>.',
+                    think: 'A pattern worked out for one item is copied for the others, each with its own numbers and its own switch.',
+                    ask: {
+                        q: 'Which pair of constraints is right for Radio?', mono: true,
+                        options: [
+                            { t: 'x₂ ≥ 5y₂ and x₂ ≤ 15y₂', ok: true, why: 'Radio\'s own limits, multiplied by Radio\'s own switch.' },
+                            { t: 'x₂ ≥ 5 and x₂ ≤ 15', why: 'Without y₂ this forces at least 5 radio ads in every plan. Not using radio would no longer be an option.' },
+                            { t: 'x₂ ≥ 5y₁ and x₂ ≤ 15y₁', why: 'y₁ is the TV switch. Radio ads must be tied to the Radio switch, y₂.' }
+                        ]
+                    },
+                    build: { expr: 'x₂ ≥ 5y₂, &nbsp; x₂ ≤ 15y₂ &nbsp;&nbsp;·&nbsp;&nbsp; x₃ ≥ 4y₃, &nbsp; x₃ ≤ 20y₃', cap: 'a minimum line and a maximum line per platform' },
+                    line: ['x₂ ≥ 5y₂, x₂ ≤ 15y₂', 'x₃ ≥ 4y₃, x₃ ≤ 20y₃']
+                },
+                {
+                    id: 'dom', tab: 'Variable types', title: 'Variable types',
+                    think: 'State what kind of number each variable is. Because the model mixes whole-number and 0/1 variables with a linear objective, it is called a mixed integer program.',
+                    ask: {
+                        q: 'Why must x be a whole number?',
+                        options: [
+                            { t: 'You cannot buy 2.5 ads', ok: true, why: 'Ads are indivisible. Without the integer requirement a solver would happily buy fractions of an ad.' },
+                            { t: 'To make the model easier to solve', why: 'Integer requirements make models harder to solve. They are there because the real decision is in whole units.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃ ≥ 0 and integer &nbsp;·&nbsp; y₁, y₂, y₃ ∈ {0, 1}', cap: 'ads are whole numbers; switches are 0 or 1' },
+                    line: ['xᵢ ≥ 0, integer', 'yᵢ ∈ {0, 1}']
+                }
+            ],
+            plan: {
+                sense: 'max', post: ' people', obj: [100000, 20000, 15000, 0, 0, 0],
+                vars: [{ label: 'x₁ TV ads', int: true }, { label: 'x₂ Radio ads', int: true }, { label: 'x₃ Online ads', int: true },
+                       { label: 'y₁ use TV? (0/1)', int: true, max: 1 }, { label: 'y₂ use Radio? (0/1)', int: true, max: 1 }, { label: 'y₃ use Online? (0/1)', int: true, max: 1 }],
+                cons: [
+                    { label: 'Budget ($)', coefs: [5000, 1000, 800, 0, 0, 0], rel: '<=', rhs: 80000 },
+                    { label: 'TV minimum (x₁ ≥ 3y₁)', calc: function (x) { return { lhs: x[0], rhs: 3 * x[3] }; }, rel: '>=' },
+                    { label: 'TV maximum (x₁ ≤ 10y₁)', calc: function (x) { return { lhs: x[0], rhs: 10 * x[3] }; }, rel: '<=' },
+                    { label: 'Radio minimum (x₂ ≥ 5y₂)', calc: function (x) { return { lhs: x[1], rhs: 5 * x[4] }; }, rel: '>=' },
+                    { label: 'Radio maximum (x₂ ≤ 15y₂)', calc: function (x) { return { lhs: x[1], rhs: 15 * x[4] }; }, rel: '<=' },
+                    { label: 'Online minimum (x₃ ≥ 4y₃)', calc: function (x) { return { lhs: x[2], rhs: 4 * x[5] }; }, rel: '>=' },
+                    { label: 'Online maximum (x₃ ≤ 20y₃)', calc: function (x) { return { lhs: x[2], rhs: 20 * x[5] }; }, rel: '<=' }
+                ],
+                domain: 'Ads are whole numbers; each y is 0 or 1',
+                best: { x: [10, 14, 20, 1, 1, 1], z: 1580000 }
+            },
+            takeaways: [
+                'An either/or rule ("none, or at least 3") needs an on/off variable.',
+                'x ≥ L·y enforces a minimum only when the switch is on.',
+                'x ≤ U·y caps x when the switch is on and forces x = 0 when it is off.'
+            ]
+        },
+
+        /* ------------------------------------------------------------------ */
+        3: {
+            idea: 'double-subscript variables and a fixed cost that is paid only if a site is opened',
+            varNames: {
+                x11: 'W1 → Customer 1', x12: 'W1 → Customer 2', x13: 'W1 → Customer 3',
+                x21: 'W2 → Customer 1', x22: 'W2 → Customer 2', x23: 'W2 → Customer 3',
+                x31: 'W3 → Customer 1', x32: 'W3 → Customer 2', x33: 'W3 → Customer 3',
+                y1: 'open W1', y2: 'open W2', y3: 'open W3'
+            },
+            fields: {
+                obj: { keys: ['100000y1+150000y2+120000y3+5x11+8x12+6x13+7x21+4x22+5x23+6x31+7x32+3x33'], piece: 'obj', missHint: 'The total cost has two parts: a fixed cost for every warehouse (y variables) and a transport cost for every route (x variables).', coefHint: 'y variables carry the fixed costs; each xᵢⱼ carries the per-unit cost from warehouse i (row) to customer j (column).' },
+                c1: { keys: ['x11+x21+x31=300'], piece: 'c1', extraHint: 'Customer 1 receives only the shipments whose SECOND subscript is 1.', missHint: 'Customer 1 can be supplied by any of the three warehouses, so three variables appear.', relHint: 'The left side looks right, but the symbol is not. The customer must receive "exactly 300 units", so use <b>=</b>.', rhsHint: 'What is Customer 1\'s demand?', coefHint: 'Each unit shipped counts as one unit received.' },
+                c2: { keys: ['x11+x12+x13<=500y1'], piece: 'c2', extraHint: 'Warehouse 1 sends only the shipments whose FIRST subscript is 1, and its switch is y1.', missHint: 'Include every shipment leaving W1, and multiply the capacity by y1 so that a closed warehouse ships nothing.', relHint: 'The pieces are right, but the symbol is not. Capacity is a ceiling, so use <b>&lt;=</b>.', coefHint: 'Shipments count one-for-one; the capacity of W1 multiplies y1.', rhsHint: 'There is no separate number: the capacity is multiplied by y1.' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables: two subscripts for "from" and "to"',
+                    read: 'A company must decide <b>which warehouses to open</b> and <b>how to assign customers to warehouses</b>.',
+                    think: 'Two questions, two kinds of variable. "Open or not?" is a yes/no for each warehouse. "How much goes from where to where?" needs one variable for every warehouse-customer pair, so it carries two subscripts: the first says <b>from</b> which warehouse, the second says <b>to</b> which customer.',
+                    rowHead: ['Decision', 'Symbol', 'How many'],
+                    rows: [['Open warehouse i?', 'yᵢ ∈ {0, 1}', '3 (one per warehouse)'], ['Units from warehouse i to customer j', 'xᵢⱼ ≥ 0', '3 × 3 = 9 (one per route)']],
+                    ask: {
+                        q: 'What does x₂₃ stand for?',
+                        options: [
+                            { t: 'Units shipped from Warehouse 2 to Customer 3', ok: true, why: 'First subscript = from (warehouse), second = to (customer).' },
+                            { t: 'Units shipped from Warehouse 3 to Customer 2', why: 'That is x₃₂. The first subscript is the warehouse, the second the customer.' },
+                            { t: 'The 23rd variable', why: 'Read it as two separate subscripts, "two, three": from Warehouse 2 to Customer 3.' }
+                        ]
+                    },
+                    build: { expr: 'yᵢ = 1 if warehouse i is opened &nbsp;·&nbsp; xᵢⱼ = units shipped from warehouse i to customer j', cap: '3 yes/no variables and 9 shipment variables' },
+                    line: ['yᵢ = 1 if warehouse i opens', 'xᵢⱼ = units from i to j']
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: fixed cost plus transport cost',
+                    read: 'Fixed cost: W1 <b>$100,000</b>, W2 <b>$150,000</b>, W3 <b>$120,000</b>. Transportation cost per unit: the 3 × 3 table. Objective: <b>minimize total cost</b>.',
+                    think: 'There are two kinds of cost and they attach to different variables. A <b>fixed cost</b> is paid once if the warehouse opens, whatever it ships, so it multiplies the yes/no variable y. A <b>per-unit cost</b> grows with the amount shipped, so it multiplies x. Each cell of the transport table is the coefficient of the x with the same row and column.',
+                    rows: [['Opening W1 costs $100,000', '100,000 × y₁', '100,000y₁'], ['Opening W2, W3', '150,000 × y₂, 120,000 × y₃', '150,000y₂ + 120,000y₃'], ['W1 row of the table: $5, $8, $6', 'cost × units on each route', '5x₁₁ + 8x₁₂ + 6x₁₃'], ['W2 row: $7, $4, $5', '', '7x₂₁ + 4x₂₂ + 5x₂₃'], ['W3 row: $6, $7, $3', '', '6x₃₁ + 7x₃₂ + 3x₃₃']],
+                    ask: {
+                        q: 'Suppose only W2 is open and it ships 100 units to Customer 2 (cost $4 per unit). What is the total cost?',
+                        options: [
+                            { t: '$150,400', ok: true, why: 'Fixed: 150,000(1). Transport: 4(100) = 400. The fixed cost is paid once, not per unit.' },
+                            { t: '$400', why: 'That is only the transport part. Opening W2 also costs its $150,000 fixed cost.' },
+                            { t: '$15,000,400', why: 'The fixed cost is not multiplied by the 100 units. It multiplies y₂, which is 1.' }
+                        ]
+                    },
+                    build: { sense: 'Minimize Z =', senseCap: 'total cost should be as small as possible', lhs: '100,000y₁ + 150,000y₂ + 120,000y₃<br>+ 5x₁₁ + 8x₁₂ + 6x₁₃ + 7x₂₁ + 4x₂₂ + 5x₂₃ + 6x₃₁ + 7x₃₂ + 3x₃₃', caps: ['fixed costs of open warehouses + transport cost on every route'] },
+                    line: ['Min Z = 100,000y₁ + 150,000y₂ + 120,000y₃', '+ 5x₁₁ + 8x₁₂ + … + 3x₃₃']
+                },
+                {
+                    id: 'c1', tab: 'Demand', title: 'Demand constraint for Customer 1',
+                    read: 'Customer 1 demand: <b>300</b> units (must receive exactly 300).',
+                    think: 'Stand at Customer 1 and count what arrives. Units can come from any of the three warehouses, so add the three shipments whose <b>second</b> subscript is 1. In the transport table this is a sum down the Customer 1 <b>column</b>.',
+                    rows: [['From W1 to Customer 1', 'x₁₁'], ['From W2 to Customer 1', 'x₂₁'], ['From W3 to Customer 1', 'x₃₁']],
+                    rowHead: ['What arrives', 'Variable'],
+                    ask: {
+                        q: 'Which variables add up to what Customer 1 receives?', mono: true,
+                        options: [
+                            { t: 'x₁₁, x₂₁, x₃₁', ok: true, why: 'The "to" subscript is 1 in all three. The "from" subscript runs over the warehouses.' },
+                            { t: 'x₁₁, x₁₂, x₁₃', why: 'Those are everything leaving Warehouse 1 (first subscript 1). That sum is needed for W1\'s capacity, not for Customer 1\'s demand.' },
+                            { t: 'x₁₁ only', why: 'Customer 1 may be supplied by any open warehouse, not just W1.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁₁ + x₂₁ + x₃₁', rel: '=', rhs: '300', caps: ['units arriving at Customer 1', 'exactly', 'Customer 1 demand'], alt: 'The other customers follow the same pattern: <code>x₁₂ + x₂₂ + x₃₂ = 400</code> and <code>x₁₃ + x₂₃ + x₃₃ = 250</code>' },
+                    line: ['x₁₁ + x₂₁ + x₃₁ = 300', 'x₁₂ + x₂₂ + x₃₂ = 400', 'x₁₃ + x₂₃ + x₃₃ = 250']
+                },
+                {
+                    id: 'c2', tab: 'Capacity', title: 'Capacity constraint for Warehouse 1',
+                    read: 'W1 capacity: <b>500</b> units. A warehouse can ship only if it is opened.',
+                    think: 'Now stand at Warehouse 1 and count what leaves: the three shipments whose <b>first</b> subscript is 1 (a <b>row</b> of the table). That total cannot exceed capacity. And the capacity only exists if the warehouse is open, so multiply it by y₁: the same linking idea as in the media example.',
+                    cases: [
+                        { html: '<b>y₁ = 1</b> (W1 open)<br>x₁₁ + x₁₂ + x₁₃ ≤ 500<br>Normal capacity limit.' },
+                        { html: '<b>y₁ = 0</b> (W1 closed)<br>x₁₁ + x₁₂ + x₁₃ ≤ 0<br>Nothing can be shipped.' }
+                    ],
+                    ask: {
+                        q: 'Why does the solver not simply ship from every warehouse without "opening" any?',
+                        options: [
+                            { t: 'Because shipping from a warehouse requires yᵢ = 1, and yᵢ = 1 costs the fixed cost in the objective', ok: true, why: 'Right. The linking constraint and the objective work as a pair: one makes opening necessary, the other makes it costly.' },
+                            { t: 'Because the demand constraints prevent it', why: 'Demand only says how much must arrive. It is the capacity-times-y constraint that blocks shipping from a closed warehouse.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁₁ + x₁₂ + x₁₃', rel: '≤', rhs: '500y₁', caps: ['units leaving W1', 'cannot exceed', '500 if open, 0 if closed'], alt: 'The other warehouses: <code>x₂₁ + x₂₂ + x₂₃ ≤ 800y₂</code> and <code>x₃₁ + x₃₂ + x₃₃ ≤ 600y₃</code>' },
+                    check: 'Total demand is 300 + 400 + 250 = 950 units. No single warehouse can cover it (the largest holds 800), so at least two must open.',
+                    line: ['x₁₁ + x₁₂ + x₁₃ ≤ 500y₁', 'x₂₁ + x₂₂ + x₂₃ ≤ 800y₂', 'x₃₁ + x₃₂ + x₃₃ ≤ 600y₃']
+                },
+                {
+                    id: 'dom', tab: 'Variable types', title: 'Variable types',
+                    think: 'Shipments are quantities that can be any non-negative amount; opening decisions are yes/no.',
+                    ask: {
+                        q: 'How many constraints does the full model have (not counting variable types)?', mono: true,
+                        options: [
+                            { t: '6', ok: true, why: 'One demand constraint per customer (3) and one capacity constraint per warehouse (3). Columns and rows of the same table.' },
+                            { t: '2', why: 'We wrote one of each kind as an example. The pattern repeats for each customer and each warehouse.' },
+                            { t: '9', why: 'There are 9 shipment variables, but the constraints are one per customer and one per warehouse.' }
+                        ]
+                    },
+                    build: { expr: 'xᵢⱼ ≥ 0 &nbsp;·&nbsp; y₁, y₂, y₃ ∈ {0, 1}', cap: 'shipments are non-negative; opening decisions are 0 or 1' },
+                    line: ['xᵢⱼ ≥ 0', 'yᵢ ∈ {0, 1}']
+                }
+            ],
+            takeaways: [
+                'With "from i to j" variables, sum over the first subscript for what a customer receives and over the second for what a warehouse sends.',
+                'Fixed costs multiply the yes/no variable; per-unit costs multiply the quantity variable.',
+                'Capacity × y is a linking constraint: a closed warehouse has zero capacity.'
+            ]
+        },
+
+        /* ------------------------------------------------------------------ */
+        4: {
+            idea: 'variables counted in lots, and percentages of a total that is itself a decision',
+            varNames: { x1: 'lots of A', x2: 'lots of B', x3: 'lots of C', x4: 'lots of D' },
+            fields: {
+                obj: { keys: ['3500x1+2500x2+2000x3+4500x4'], piece: 'obj', scaleHint: 'the variables count lots of $50,000, so the coefficient is the dollar return on ONE lot (for bond A: 7% of $50,000).', coefHint: 'Each coefficient is return % × $50,000.' },
+                c1: { keys: ['x1+x2+x3+x4>=16'], piece: 'c1', relHint: 'The left side looks right, but the symbol is not. "At least 80%" is a floor, so use <b>&gt;=</b>.', rhsHint: '80% of $1,000,000 is $800,000. If your left side counts lots, convert that to lots of $50,000.', coefHint: 'Every lot of any bond is the same $50,000.' },
+                c2: { keys: ['4x1+2x2+x3+7x4<=3.5(x1+x2+x3+x4)'], piece: 'c2', coefHint: 'On the left each lot is weighted by its risk score; on the right 3.5 multiplies the total number of lots.', relHint: 'The pieces are right, but the symbol is not. Average risk "cannot exceed" 3.5, so use <b>&lt;=</b>.', missHint: 'All four bonds affect the average, both through their risk and through the total.', rhsHint: 'After moving everything to one side the right-hand side should be 0.' },
+                c3: { keys: ['x3>=0.2(x1+x2+x3+x4)'], piece: 'c3', missHint: '20% of what? Of the amount actually invested, which depends on all four variables: 0.2(x1 + x2 + x3 + x4).', coefHint: 'Treasury lots on one side; 0.2 times the total lots on the other.', relHint: 'The pieces are right, but the symbol is not. "At least 20%" is a floor, so use <b>&gt;=</b>.', rhsHint: 'After moving everything to one side the right-hand side should be 0.' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables: counting lots',
+                    read: 'An investor has $1,000,000 to invest in bonds. Bonds must be purchased in <b>lots of $50,000</b> each.',
+                    think: 'Money can only be invested in $50,000 blocks, so the natural variable is the <b>number of lots</b>, a whole number. That choice of unit matters: every coefficient must now be "per lot", and dollar amounts are 50,000 × lots.',
+                    rowHead: ['Decision', 'Symbol', 'Dollars invested'],
+                    rows: [['Lots of bond A (Corporate)', 'x₁', '50,000x₁'], ['Lots of bond B (Municipal)', 'x₂', '50,000x₂'], ['Lots of bond C (Treasury)', 'x₃', '50,000x₃'], ['Lots of bond D (High-Yield)', 'x₄', '50,000x₄']],
+                    ask: {
+                        q: 'If x₁ = 6, how much money is in bond A?',
+                        options: [
+                            { t: '$300,000', ok: true, why: '6 lots × $50,000 per lot.' },
+                            { t: '$6', why: 'x₁ counts lots, and each lot is $50,000.' },
+                            { t: '$6,000', why: 'Each lot is $50,000, so 6 lots are $300,000.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃, x₄ = number of $50,000 lots of bonds A, B, C, D', cap: 'whole numbers of lots' },
+                    line: 'x₁…x₄ = lots of bonds A…D'
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: return per lot',
+                    read: 'Return: A <b>7%</b>, B <b>5%</b>, C <b>4%</b>, D <b>9%</b>. Objective: <b>maximize return in dollars</b>.',
+                    think: 'In the stock example the variable was dollars, so 8% became 0.08. Here the variable is lots, so the coefficient must be the dollar return on <b>one lot</b>: percentage × $50,000.',
+                    rows: [['A: 7% of $50,000', '3,500 × x₁', '3,500x₁'], ['B: 5% of $50,000', '2,500 × x₂', '2,500x₂'], ['C: 4% of $50,000', '2,000 × x₃', '2,000x₃'], ['D: 9% of $50,000', '4,500 × x₄', '4,500x₄']],
+                    ask: {
+                        q: 'What is the coefficient of x₄ (bond D, 9%)?', mono: true,
+                        options: [
+                            { t: '4,500', ok: true, why: '0.09 × 50,000 = $4,500 of return for each lot of D.' },
+                            { t: '0.09', why: '0.09 is the return per dollar. x₄ counts lots, and a lot is 50,000 dollars.' },
+                            { t: '9', why: '9 is the percentage. One lot of D returns 9% of $50,000.' }
+                        ]
+                    },
+                    build: { sense: 'Maximize Z =', senseCap: 'return should be as large as possible', lhs: '3,500x₁ + 2,500x₂ + 2,000x₃ + 4,500x₄', caps: ['total return in dollars'] },
+                    line: 'Max Z = 3,500x₁ + 2,500x₂ + 2,000x₃ + 4,500x₄'
+                },
+                {
+                    id: 'bud', tab: 'Budget', title: 'Budget constraint: the money available',
+                    read: 'An investor <b>has $1,000,000</b> to invest.',
+                    think: 'This limit is easy to overlook because it sits in the opening sentence rather than in the list of constraints. Dollars invested are 50,000 × total lots, and they cannot exceed the $1,000,000 available. Dividing both sides by 50,000 gives a simpler line.',
+                    cases: [
+                        { html: '<b>In dollars</b><br>50,000(x₁ + x₂ + x₃ + x₄) ≤ 1,000,000' },
+                        { html: '<b>÷ 50,000</b><br>x₁ + x₂ + x₃ + x₄ ≤ 20' }
+                    ],
+                    ask: {
+                        q: 'What is the largest total number of lots the investor can buy?', mono: true,
+                        options: [
+                            { t: '20', ok: true, why: '$1,000,000 ÷ $50,000 per lot = 20 lots.' },
+                            { t: '36', why: '36 is the sum of the Max Lots column (8 + 10 + 12 + 6). Buying all of those would cost $1.8 million.' },
+                            { t: '16', why: '16 lots is the minimum (80% of the money). The maximum is all of it.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁ + x₂ + x₃ + x₄', rel: '≤', rhs: '20', caps: ['total lots bought', 'cannot exceed', 'lots the money can buy'] },
+                    check: 'Without this line the best "solution" would buy the maximum of every bond: 36 lots, or $1.8 million the investor does not have.',
+                    line: 'x₁ + x₂ + x₃ + x₄ ≤ 20'
+                },
+                {
+                    id: 'c1', tab: 'Minimum invested', title: 'Minimum investment constraint',
+                    read: 'Must invest <b>at least 80%</b> of available funds.',
+                    think: '80% of $1,000,000 is $800,000. Convert to the unit of the variables: $800,000 ÷ $50,000 = 16 lots. Together with the budget line, the total is now squeezed between 16 and 20 lots.',
+                    cases: [
+                        { html: '<b>In dollars</b><br>50,000(x₁ + x₂ + x₃ + x₄) ≥ 800,000' },
+                        { html: '<b>÷ 50,000</b><br>x₁ + x₂ + x₃ + x₄ ≥ 16' }
+                    ],
+                    ask: {
+                        q: '80% of $1,000,000 corresponds to how many lots?', mono: true,
+                        options: [
+                            { t: '16', ok: true, why: '$800,000 ÷ $50,000 = 16.' },
+                            { t: '80', why: '80 is the percentage. Convert to dollars ($800,000), then to lots.' },
+                            { t: '800,000', why: 'That is the dollar amount. The variables count lots, so divide by 50,000.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁ + x₂ + x₃ + x₄', rel: '≥', rhs: '16', caps: ['total lots bought', 'at least', '80% of the money, in lots'], alt: 'The dollar form <code>50,000(x₁ + x₂ + x₃ + x₄) ≥ 800,000</code> is equally correct.' },
+                    line: 'x₁ + x₂ + x₃ + x₄ ≥ 16'
+                },
+                {
+                    id: 'c2', tab: 'Risk', title: 'Average risk constraint',
+                    read: 'Risk score: A <b>4</b>, B <b>2</b>, C <b>1</b>, D <b>7</b>. Average risk score <b>cannot exceed 3.5</b>.',
+                    think: 'The average risk is risk-weighted lots divided by total lots. In the stock example the total was a fixed number. Here the total is between 16 and 20 lots and is itself a decision, so the denominator contains variables, and a ratio of variables is not linear. Multiply both sides by the denominator (it is positive, so the ≤ keeps its direction).',
+                    cases: [
+                        { html: '<b>As stated</b><br>(4x₁ + 2x₂ + x₃ + 7x₄) / (x₁ + x₂ + x₃ + x₄) ≤ 3.5' },
+                        { html: '<b>× total lots</b><br>4x₁ + 2x₂ + x₃ + 7x₄ ≤ 3.5(x₁ + x₂ + x₃ + x₄)' },
+                        { html: '<b>Collect terms</b><br>0.5x₁ − 1.5x₂ − 2.5x₃ + 3.5x₄ ≤ 0' }
+                    ],
+                    ask: {
+                        q: 'In the collected form, bond D has coefficient +3.5 and bond C has −2.5. What do the signs mean?',
+                        options: [
+                            { t: 'Bonds riskier than 3.5 push the average up; safer bonds pull it down', ok: true, why: 'Each coefficient is (risk − 3.5). D: 7 − 3.5 = +3.5. C: 1 − 3.5 = −2.5. Safe lots "pay for" risky lots.' },
+                            { t: 'Bond C must be sold short', why: 'A negative coefficient is not a negative quantity. It means each lot of C lowers the left side, making room for riskier bonds.' }
+                        ]
+                    },
+                    build: { lhs: '4x₁ + 2x₂ + x₃ + 7x₄', rel: '≤', rhs: '3.5(x₁ + x₂ + x₃ + x₄)', caps: ['risk-weighted lots', 'cannot exceed', '3.5 × total lots'], alt: 'Collected: <code>0.5x₁ − 1.5x₂ − 2.5x₃ + 3.5x₄ ≤ 0</code>' },
+                    check: 'Test: 8 lots of A, 2 of C and 6 of D. Left: 32 + 2 + 42 = 76. Right: 3.5(16) = 56. 76 > 56, so that mix is too risky (average 4.75).',
+                    line: '4x₁ + 2x₂ + x₃ + 7x₄ ≤ 3.5(x₁ + x₂ + x₃ + x₄)'
+                },
+                {
+                    id: 'c3', tab: 'Treasury share', title: 'Treasury minimum constraint',
+                    read: '<b>At least 20%</b> must be in Treasury bonds (C).',
+                    think: 'Always ask "percent of what?". Here it is 20% of the amount actually invested, and that amount is a decision. So the right-hand side is not a number; it is 0.2 times the total lots.',
+                    cases: [
+                        { html: '<b>As a share</b><br>x₃ / (x₁ + x₂ + x₃ + x₄) ≥ 0.2' },
+                        { html: '<b>× total lots</b><br>x₃ ≥ 0.2(x₁ + x₂ + x₃ + x₄)' },
+                        { html: '<b>Collect terms</b><br>−0.2x₁ − 0.2x₂ + 0.8x₃ − 0.2x₄ ≥ 0' }
+                    ],
+                    ask: {
+                        q: 'If 20 lots are bought in total, how many must be Treasury?', mono: true,
+                        options: [
+                            { t: 'at least 4', ok: true, why: '0.2 × 20 = 4. If only 16 lots are bought the requirement drops to 3.2, so at least 4 whole lots either way.' },
+                            { t: 'at least 20', why: '20 is the percentage. 20% of 20 lots is 4 lots.' },
+                            { t: 'exactly 2', why: '2 is the Min Lots entry for C in the table, a separate (and weaker) requirement.' }
+                        ]
+                    },
+                    build: { lhs: 'x₃', rel: '≥', rhs: '0.2(x₁ + x₂ + x₃ + x₄)', caps: ['Treasury lots', 'at least', '20% of total lots'], alt: 'Collected: <code>−0.2x₁ − 0.2x₂ + 0.8x₃ − 0.2x₄ ≥ 0</code>' },
+                    line: 'x₃ ≥ 0.2(x₁ + x₂ + x₃ + x₄)'
+                },
+                {
+                    id: 'bnd', tab: 'Lot limits', title: 'Limits on each bond',
+                    read: 'Max lots: A <b>8</b>, B <b>10</b>, C <b>12</b>, D <b>6</b>. Min lots: C <b>2</b> (others 0).',
+                    think: 'The last two columns of the table are bounds on single variables. A minimum of 0 needs no line of its own; it is the same as non-negativity.',
+                    ask: {
+                        q: 'Which bond needs a lower bound other than zero?',
+                        options: [
+                            { t: 'C (Treasury): x₃ ≥ 2', ok: true, why: 'Its Min Lots entry is 2. The others have a minimum of 0.' },
+                            { t: 'D (High-Yield)', why: 'D has Min Lots 0 and Max Lots 6.' },
+                            { t: 'All of them', why: 'Only C has a non-zero minimum in the table.' }
+                        ]
+                    },
+                    build: { expr: 'x₁ ≤ 8 &nbsp;&nbsp; x₂ ≤ 10 &nbsp;&nbsp; 2 ≤ x₃ ≤ 12 &nbsp;&nbsp; x₄ ≤ 6', cap: 'bounds from the Min Lots and Max Lots columns' },
+                    line: ['x₁ ≤ 8, x₂ ≤ 10', '2 ≤ x₃ ≤ 12, x₄ ≤ 6']
+                },
+                {
+                    id: 'int', tab: 'Integer', title: 'Integer restriction',
+                    think: 'Lots cannot be split, so the variables must be whole numbers. This one line is what makes the model an integer program.',
+                    ask: {
+                        q: 'Suppose we drop the integer requirement, solve, and get x₁ = 7.4. Why not just round to 7?',
+                        options: [
+                            { t: 'The rounded plan may break a constraint or may not be the best whole-number plan', ok: true, why: 'Right. Rounding can push the risk average over 3.5 or leave money idle. The integer requirement must be part of the model so the solver searches whole-number plans directly.' },
+                            { t: 'Rounding always gives the optimal integer answer', why: 'Often it does not. A rounded plan can violate a constraint, or a different whole-number plan can be better.' }
+                        ]
+                    },
+                    build: { expr: 'x₁, x₂, x₃, x₄ ≥ 0 and integer', cap: 'whole lots only' },
+                    line: 'x₁…x₄ ≥ 0, integer'
+                }
+            ],
+            plan: {
+                sense: 'max', pre: '$', obj: [3500, 2500, 2000, 4500],
+                vars: [{ label: 'x₁ lots of A', int: true, max: 8 }, { label: 'x₂ lots of B', int: true, max: 10 }, { label: 'x₃ lots of C', int: true, max: 12 }, { label: 'x₄ lots of D', int: true, max: 6 }],
+                cons: [
+                    { label: 'Budget (total lots)', coefs: [1, 1, 1, 1], rel: '<=', rhs: 20 },
+                    { label: 'Minimum invested (total lots)', coefs: [1, 1, 1, 1], rel: '>=', rhs: 16 },
+                    { label: 'Average risk score', rel: '<=', calc: function (x) { var t = x[0] + x[1] + x[2] + x[3]; var r = t ? (4 * x[0] + 2 * x[1] + x[2] + 7 * x[3]) / t : 0; return { lhs: r, rhs: 3.5 }; } },
+                    { label: 'Treasury share of total', rel: '>=', calc: function (x) { var t = x[0] + x[1] + x[2] + x[3]; var s = t ? 100 * x[2] / t : 0; return { lhs: s, rhs: 20, lhsText: s.toFixed(1) + '%', rhsText: '20%' }; } },
+                    { label: 'Treasury minimum lots', coefs: [0, 0, 1, 0], rel: '>=', rhs: 2 }
+                ],
+                domain: 'Whole lots, within each bond\'s maximum (8, 10, 12, 6)',
+                best: { x: [8, 2, 6, 4], z: 63000 }
+            },
+            takeaways: [
+                'When variables count lots, convert everything to "per lot" (return) or "in lots" (dollar limits).',
+                'A percentage of a total that is itself a decision becomes 0.2 × (sum of variables), not a fixed number.',
+                'Check the opening sentence for limits: the money available is a constraint too.'
+            ]
+        },
+
+        /* ------------------------------------------------------------------ */
+        5: {
+            idea: 'time periods linked by inventory, and a setup cost triggered by production',
+            varNames: { x11: 'P1 production in period 1', i11: 'P1 inventory at end of period 1', y11: 'P1 setup in period 1', i10: 'P1 starting inventory' },
+            fields: {
+                obj: {
+                    kind: 'text', piece: 'obj',
+                    test: function (s, parsed) {
+                        var words = /set-?up/.test(s) && /(prod|variable|var\.)/.test(s) && /(hold|invent|stor)/.test(s);
+                        var algebra = parsed && parsed.ok && ['x', 'y', 'i'].every(function (ch) { return Object.keys(parsed.a).some(function (v) { return v.charAt(0) === ch; }); });
+                        return words || algebra;
+                    },
+                    textHint: 'Name all three kinds of cost that are added up: setup costs + production costs + holding costs. (For P1 in period 1 that is 5000y11 + 20x11 + 2I11.)'
+                },
+                c1: { keys: ['x11-300=i11', 'i10+x11-300=i11'], piece: 'c1', missHint: 'The balance links production (x11), demand (300) and ending inventory (I11).', relHint: 'The pieces are right, but the symbol is not. A balance is an accounting identity, so use <b>=</b>.', rhsHint: 'Period 1 demand for P1 is 300 and it is subtracted from production; starting inventory is 0.', coefHint: 'What comes in (production) minus what goes out (demand) equals what is left (inventory).', extraHint: 'For P1 in period 1 only x11, I11 and the demand of 300 are involved (starting inventory is 0).' },
+                c2: { keys: ['x11<=500y11'], piece: 'c2', text: ['x11<=my11', 'x11<=m*y11', 'x11<=m×y11'], missHint: 'Production must be tied to its setup variable: multiply the capacity by y11.', relHint: 'The pieces are right, but the symbol is not. Production can be at most the capacity when a setup occurs, so use <b>&lt;=</b>.', coefHint: 'Use P1\'s capacity (500) as the number multiplying y11.', rhsHint: 'There is no separate number: the capacity is multiplied by y11.' }
+            },
+            pieces: [
+                {
+                    id: 'vars', tab: 'Variables', title: 'Decision variables: one set per product and period',
+                    read: 'A factory produces <b>3 products</b> over <b>4 time periods</b>. Each product incurs a setup cost if production occurs in that period.',
+                    think: 'Three things happen for every product in every period: something is produced, something is left in stock, and a setup either happens or not. Each gets its own variable, indexed by product i and period t. Inventory is not chosen freely (it follows from production and demand), but giving it a variable makes the costs and balances easy to write.',
+                    rowHead: ['What', 'Symbol', 'Type'],
+                    rows: [['Units of product i made in period t', 'xᵢₜ', 'quantity ≥ 0'], ['Inventory of product i at the end of period t', 'Iᵢₜ', 'quantity ≥ 0'], ['Is product i set up in period t?', 'yᵢₜ', 'binary 0/1']],
+                    ask: {
+                        q: 'How many binary setup variables yᵢₜ are there?', mono: true,
+                        options: [
+                            { t: '12', ok: true, why: '3 products × 4 periods. The same count applies to x and I, so the model has 36 variables.' },
+                            { t: '3', why: 'One per product would mean a single setup decision for the whole horizon. A setup is decided in every period.' },
+                            { t: '4', why: 'One per period would lump the products together. Each product has its own setup.' }
+                        ]
+                    },
+                    build: { expr: 'xᵢₜ = production &nbsp;·&nbsp; Iᵢₜ = ending inventory &nbsp;·&nbsp; yᵢₜ = 1 if a setup occurs', cap: 'for each product i = 1, 2, 3 and period t = 1, 2, 3, 4' },
+                    line: ['xᵢₜ = production', 'Iᵢₜ = ending inventory', 'yᵢₜ = 1 if setup']
+                },
+                {
+                    id: 'obj', tab: 'Objective', title: 'Objective function: three kinds of cost',
+                    read: 'P1: setup cost <b>$5,000</b>, variable cost <b>$20</b>/unit, holding cost <b>$2</b>/unit/period.',
+                    think: 'Match each cost to the variable that triggers it. The setup cost is paid once per setup, so it multiplies the yes/no variable y. The variable cost is per unit made, so it multiplies x. The holding cost is per unit kept in stock at the end of a period, so it multiplies I. Write the three terms for one product and period, then add over all products and periods.',
+                    rows: [['$5,000 each time P1 is set up', '5,000 × y₁₁', '5,000y₁₁'], ['$20 per unit of P1 produced', '20 × x₁₁', '20x₁₁'], ['$2 per unit of P1 held in stock', '2 × I₁₁', '2I₁₁']],
+                    ask: {
+                        q: 'Which variable does the $5,000 setup cost multiply?', mono: true,
+                        options: [
+                            { t: 'y₁₁', ok: true, why: 'A setup costs the same whether 1 unit or 500 units follow. It depends only on the yes/no decision.' },
+                            { t: 'x₁₁', why: 'That would charge $5,000 for every unit produced. The setup cost is paid once per production run.' },
+                            { t: 'I₁₁', why: 'Inventory carries the holding cost ($2 per unit), not the setup cost.' }
+                        ]
+                    },
+                    build: { sense: 'Minimize Z =', senseCap: 'total cost should be as small as possible', lhs: 'Σᵢ Σₜ ( Setupᵢ·yᵢₜ + Varᵢ·xᵢₜ + Holdᵢ·Iᵢₜ )', caps: ['setup + production + holding costs, added over all products and periods'], alt: 'For P1 in period 1 the three terms are <code>5,000y₁₁ + 20x₁₁ + 2I₁₁</code>' },
+                    check: 'This is where the trade-off lives. Producing in every period avoids holding cost but pays many setups. Producing in big batches saves setups but pays to hold stock.',
+                    line: 'Min Z = Σ (setup·y + var·x + hold·I)'
+                },
+                {
+                    id: 'c1', tab: 'Inventory balance', title: 'Inventory balance for P1 in period 1',
+                    read: 'P1 demand in period 1: <b>300</b>. Initial inventory = <b>0</b>.',
+                    think: 'A balance constraint is bookkeeping: <b>what you start with + what you make − what you ship = what you have left</b>. It is an identity, so it uses "=". It is also the thread that ties one period to the next, because this period\'s ending inventory is next period\'s starting inventory.',
+                    cases: [
+                        { html: '<b>General form</b><br>Iᵢ,ₜ₋₁ + xᵢₜ − Dᵢₜ = Iᵢₜ' },
+                        { html: '<b>P1, period 1</b><br>0 + x₁₁ − 300 = I₁₁' },
+                        { html: '<b>P1, period 2</b><br>I₁₁ + x₁₂ − 400 = I₁₂' }
+                    ],
+                    ask: {
+                        q: 'If 350 units of P1 are produced in period 1, what is the ending inventory I₁₁?', mono: true,
+                        options: [
+                            { t: '50', ok: true, why: '0 + 350 − 300 = 50. Those 50 units are available at the start of period 2.' },
+                            { t: '350', why: 'Demand of 300 is shipped out of the 350 produced.' },
+                            { t: '650', why: 'Demand is subtracted, not added: 350 − 300.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁₁ − 300', rel: '=', rhs: 'I₁₁', caps: ['starting stock (0) + production − demand', 'equals', 'ending stock'] },
+                    check: 'Because I₁₁ ≥ 0, this line also forces x₁₁ ≥ 300: demand must be met from production and stock. Non-negative inventory is how the model says "no shortages".',
+                    line: ['x₁₁ − 300 = I₁₁', 'Iᵢ,ₜ₋₁ + xᵢₜ − Dᵢₜ = Iᵢₜ (all i, t)']
+                },
+                {
+                    id: 'c2', tab: 'Setup link', title: 'Setup-production link for P1 in period 1',
+                    read: 'Setup cost is incurred <b>if production occurs</b>. P1 capacity: <b>500 units</b> per period.',
+                    think: 'The solver would love to produce without paying for a setup. To prevent that, production must be impossible unless y = 1. This is the linking constraint again: x ≤ (a big enough number) × y. The best "big number" is the largest value x could ever take, which here is the capacity.',
+                    cases: [
+                        { html: '<b>y₁₁ = 1</b> (setup)<br>x₁₁ ≤ 500<br>Produce up to capacity.' },
+                        { html: '<b>y₁₁ = 0</b> (no setup)<br>x₁₁ ≤ 0<br>No production.' }
+                    ],
+                    ask: {
+                        q: 'Why use 500 as the multiplier and not, say, 1,000,000?',
+                        options: [
+                            { t: '500 is the most P1 can produce in a period, so it also enforces capacity', ok: true, why: 'One line does both jobs: the on/off link and the capacity limit. A needlessly huge number still links x to y but loses the capacity limit and makes the model harder to solve.' },
+                            { t: 'Any number works equally well', why: 'A number below the real maximum would wrongly restrict production; a number far above it loses the capacity limit and slows the solver. Use the tightest valid value.' }
+                        ]
+                    },
+                    build: { lhs: 'x₁₁', rel: '≤', rhs: '500y₁₁', caps: ['P1 production in period 1', 'at most', '500 if set up, 0 if not'], alt: 'General form: <code>xᵢₜ ≤ Capacityᵢ · yᵢₜ</code> for every product and period' },
+                    line: ['x₁₁ ≤ 500y₁₁', 'xᵢₜ ≤ Capᵢ·yᵢₜ (all i, t)']
+                },
+                {
+                    id: 'dom', tab: 'Variable types', title: 'Variable types',
+                    think: 'Production and inventory are non-negative quantities; setups are yes/no. With 3 products and 4 periods the full model has 12 balance constraints and 12 linking constraints, all copies of the two you just built.',
+                    ask: {
+                        q: 'What does requiring Iᵢₜ ≥ 0 mean in business terms?',
+                        options: [
+                            { t: 'Demand must be met on time: no backorders', ok: true, why: 'Negative inventory would mean owing units to customers. Forbidding it forces enough production and stock in every period.' },
+                            { t: 'The warehouse must never be empty', why: 'Zero inventory is allowed. What is forbidden is negative inventory, which would be unmet demand.' }
+                        ]
+                    },
+                    build: { expr: 'xᵢₜ ≥ 0, &nbsp; Iᵢₜ ≥ 0, &nbsp; yᵢₜ ∈ {0, 1}', cap: 'quantities are non-negative; setups are 0 or 1' },
+                    line: ['xᵢₜ, Iᵢₜ ≥ 0', 'yᵢₜ ∈ {0, 1}']
+                }
+            ],
+            takeaways: [
+                'Multi-period models repeat the same constraints for every period, tied together by inventory.',
+                'Balance: start + in − out = end. It always uses "=".',
+                'A cost that is triggered by "doing anything at all" multiplies a 0/1 variable, and a linking constraint makes that variable necessary.'
+            ]
+        }
+    }
+};
+
+</script>
+    <script>
+(function () {
+    'use strict';
+    var L = window.LESSON;
+    var SUBS = '₀₁₂₃₄₅₆₇₈₉';
+
+    /* =====================================================================
+       1. Reading what the learner typed: a small linear-expression parser.
+       Lets the checker accept any equivalent form (terms in any order,
+       both sides swapped, scaled constraints) and say WHAT is wrong.
+       ===================================================================== */
+    function clean(raw) {
+        var s = String(raw).toLowerCase().replace(/\s+/g, '')
+            .replace(/[₀-₉]/g, function (c) { return String(SUBS.indexOf(c)); })
+            .replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=')
+            .replace(/[−–—]/g, '-').replace(/[×·]/g, '*')
+            .replace(/[$_]/g, '');
+        s = s.replace(/(\d),(?=\d{3}(\D|$))/g, '$1');                 // 100,000 -> 100000
+        s = s.replace(/(\d*\.?\d+)%/g, function (m, n) { return String(parseFloat(n) / 100); });
+        s = s.replace(/^(maximize|minimize|maximise|minimise|max|min)/, '').replace(/^z=/, '');
+        return s;
+    }
+
+    function parseSide(str) {
+        var tokens = [], re = /\d*\.?\d+|[a-z]+\d*|[-+*\/()]/y, m;
+        re.lastIndex = 0;
+        while (re.lastIndex < str.length) {
+            m = re.exec(str);
+            if (!m) throw { why: 'syntax' };
+            tokens.push(m[0]);
+        }
+        if (!tokens.length) throw { why: 'syntax' };
+        var pos = 0;
+        function peek() { return tokens[pos]; }
+        function isConst(a) { return Object.keys(a.v).length === 0; }
+        function scale(a, k) {
+            var out = { v: {}, c: a.c * k };
+            Object.keys(a.v).forEach(function (n) { out.v[n] = a.v[n] * k; });
+            return out;
+        }
+        function add(a, b, sign) {
+            var out = { v: {}, c: a.c + sign * b.c };
+            Object.keys(a.v).forEach(function (n) { out.v[n] = a.v[n]; });
+            Object.keys(b.v).forEach(function (n) { out.v[n] = (out.v[n] || 0) + sign * b.v[n]; });
+            return out;
+        }
+        function primary() {
+            var t = tokens[pos++];
+            if (t === undefined) throw { why: 'syntax' };
+            if (t === '(') {
+                var e = expr();
+                if (tokens[pos++] !== ')') throw { why: 'syntax' };
+                return e;
+            }
+            if (/^[\d.]/.test(t)) return { v: {}, c: parseFloat(t) };
+            if (/^[a-z]/.test(t)) { var o = { v: {}, c: 0 }; o.v[t] = 1; return o; }
+            throw { why: 'syntax' };
+        }
+        function unary() {
+            if (peek() === '-') { pos++; return scale(unary(), -1); }
+            if (peek() === '+') { pos++; return unary(); }
+            return primary();
+        }
+        function term() {
+            var left = unary();
+            while (pos < tokens.length) {
+                var t = peek(), right;
+                if (t === '*') { pos++; right = unary(); }
+                else if (t === '/') {
+                    pos++; right = unary();
+                    if (!isConst(right)) throw { why: 'divide' };
+                    if (right.c === 0) throw { why: 'syntax' };
+                    left = scale(left, 1 / right.c);
+                    continue;
+                }
+                else if (t === '(' || /^[\d.a-z]/.test(t)) { right = primary(); }   // implicit multiplication
+                else break;
+                if (isConst(left)) left = scale(right, left.c);
+                else if (isConst(right)) left = scale(left, right.c);
+                else throw { why: 'nonlinear' };
+            }
+            return left;
+        }
+        function expr() {
+            var left = term();
+            while (peek() === '+' || peek() === '-') {
+                var sign = tokens[pos++] === '+' ? 1 : -1;
+                left = add(left, term(), sign);
+            }
+            return left;
+        }
+        var result = expr();
+        if (pos !== tokens.length) throw { why: 'syntax' };
+        return result;
+    }
+
+    // -> { ok, rel: '<=' | '>=' | '=' | null, a: {var: coef}, b: rhs }  (everything moved to "a·x  rel  b")
+    function parseAnswer(raw) {
+        try {
+            var s = clean(raw);
+            if (!s) return { ok: false, why: 'empty' };
+            var parts = s.split(/<=|>=|<|>|=/);
+            var rels = s.match(/<=|>=|<|>|=/g) || [];
+            if (rels.length > 1) return { ok: false, why: 'syntax' };
+            var out = { ok: true, rel: null, a: {}, b: 0 };
+            if (rels.length === 0) {
+                var e = parseSide(s);
+                out.a = e.v; out.b = -e.c;
+            } else {
+                var l = parseSide(parts[0]), r = parseSide(parts[1]);
+                out.rel = rels[0] === '<' ? '<=' : rels[0] === '>' ? '>=' : rels[0];
+                Object.keys(l.v).forEach(function (n) { out.a[n] = l.v[n]; });
+                Object.keys(r.v).forEach(function (n) { out.a[n] = (out.a[n] || 0) - r.v[n]; });
+                out.b = r.c - l.c;
+            }
+            Object.keys(out.a).forEach(function (n) { if (Math.abs(out.a[n]) < 1e-12) delete out.a[n]; });
+            return out;
+        } catch (err) {
+            return { ok: false, why: (err && err.why) || 'syntax' };
+        }
+    }
+
+    // plain normaliser for answers that are not linear expressions (e.g. "x1, x2 ∈ {0,1}")
+    function norm(raw) {
+        return String(raw).toLowerCase().replace(/\s+/g, '')
+            .replace(/[₀-₉]/g, function (c) { return String(SUBS.indexOf(c)); })
+            .replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/[,$_]/g, '');
+    }
+
+    function near(x, y) { return Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y)); }
+    function flipRel(r) { return r === '<=' ? '>=' : r === '>=' ? '<=' : r; }
+    function unionVars(u, c) {
+        var seen = {}; Object.keys(u.a).concat(Object.keys(c.a)).forEach(function (n) { seen[n] = 1; });
+        return Object.keys(seen);
+    }
+
+    // is u the same statement as c (allowing scaling and swapped sides)?
+    function sameConstraint(u, c) {
+        var names = unionVars(u, c), lambda = null, i;
+        for (i = 0; i < names.length; i++) {
+            var cu = u.a[names[i]] || 0, cc = c.a[names[i]] || 0;
+            if (Math.abs(cc) < 1e-12 || Math.abs(cu) < 1e-12) { if (Math.abs(cc) > 1e-12 || Math.abs(cu) > 1e-12) return false; continue; }
+            if (lambda === null) lambda = cu / cc;
+            else if (!near(cu, lambda * cc)) return false;
+        }
+        if (lambda === null || !near(u.b, lambda * c.b)) return false;
+        return u.rel === (lambda > 0 ? c.rel : flipRel(c.rel));
+    }
+    function sameObjective(u, c) {
+        return unionVars(u, c).every(function (n) { return near(u.a[n] || 0, c.a[n] || 0); });
+    }
+    function proportional(u, c) {
+        var names = unionVars(u, c), lambda = null;
+        for (var i = 0; i < names.length; i++) {
+            var cu = u.a[names[i]] || 0, cc = c.a[names[i]] || 0;
+            if (Math.abs(cc) < 1e-12 || Math.abs(cu) < 1e-12) return false;
+            if (lambda === null) lambda = cu / cc; else if (!near(cu, lambda * cc)) return false;
+        }
+        return lambda !== null && lambda > 0;
+    }
+
+    function prettyVar(n) { return n.replace(/\d/g, function (d) { return SUBS[+d]; }); }
+    function nameVar(n, names) {
+        var label = names && names[n];
+        return '<b>' + prettyVar(n) + '</b>' + (label ? ' (' + label + ')' : '');
+    }
+    function listVars(arr, names) { return arr.map(function (n) { return nameVar(n, names); }).join(', '); }
+
+    function compare(u, c, flip) {
+        var s = flip ? -1 : 1, d = { extra: [], missing: [], wrong: [] };
+        unionVars(u, c).forEach(function (n) {
+            var cu = s * (u.a[n] || 0), cc = c.a[n] || 0;
+            if (Math.abs(cc) < 1e-12) d.extra.push(n);
+            else if (Math.abs(cu) < 1e-12) d.missing.push(n);
+            else if (!near(cu, cc)) d.wrong.push(n);
+        });
+        d.rhsOk = near(s * u.b, c.b);
+        d.relOk = (flip ? flipRel(u.rel) : u.rel) === c.rel;
+        d.count = d.extra.length + d.missing.length + d.wrong.length;
+        return d;
+    }
+
+    var GENERIC_REL = 'The left side looks right, but the symbol is not. Re-read the wording: "at most / available / capacity / budget" means <b>&lt;=</b>, "at least / minimum / required" means <b>&gt;=</b>, "exactly / must equal" means <b>=</b>.';
+    var FORMAT = 'I could not read that. Write it like <code>2x1 + 4x2 &lt;= 100</code>, using the variable names from the problem and <code>&lt;=</code>, <code>&gt;=</code> or <code>=</code>.';
+
+    // Returns { ok: bool, msg: html }
+    function judge(raw, field, names) {
+        if (!String(raw).trim()) return { ok: false, msg: 'Nothing typed yet. Give it a try, or open the guided build.' };
+        var u = parseAnswer(raw);
+        var typed = norm(raw);
+        var textOk = (field.text || []).some(function (t) {
+            var a = norm(t);
+            return a === typed || (field.loose && typed.indexOf(a) !== -1);
+        }) || (field.test ? !!field.test(typed, u) : false);
+        if (field.kind === 'text') {
+            return textOk ? { ok: true } : { ok: false, msg: field.textHint || 'Not quite. Open the guided build to see how this line is written.' };
+        }
+        var c = parseAnswer(field.keys[0]);
+        if (!u.ok) {
+            if (textOk) return { ok: true };
+            if (u.why === 'divide') return { ok: false, msg: 'You are dividing by an expression that contains variables, which makes the constraint non-linear. Multiply both sides by that denominator first.' };
+            if (u.why === 'nonlinear') return { ok: false, msg: 'Two variables are being multiplied together. In a linear model every term is (a number) × (one variable).' };
+            return { ok: false, msg: FORMAT };
+        }
+        if (field.kind === 'obj') {
+            if (u.rel) return { ok: false, msg: 'An objective is an expression to maximize or minimize, so it has no &lt;=, &gt;= or right-hand side. Type only the expression.' };
+            if (sameObjective(u, c)) return { ok: true };
+        } else {
+            if (!u.rel) return { ok: false, msg: 'A constraint needs three parts: a left side, a symbol (<code>&lt;=</code>, <code>&gt;=</code> or <code>=</code>) and a right side.' };
+            if (field.keys.some(function (k) { return sameConstraint(u, parseAnswer(k)); })) return { ok: true };
+        }
+        if (textOk) return { ok: true };
+
+        // --- say what is wrong, without giving the answer away ---
+        var d = compare(u, c, false);
+        if (field.kind === 'con') { var d2 = compare(u, c, true); if (d2.count < d.count) d = d2; }
+        if (d.extra.length) return { ok: false, msg: listVars(d.extra, names) + (d.extra.length > 1 ? ' do' : ' does') + ' not belong in this one. ' + (field.extraHint || 'Ask which decisions this sentence of the problem is really about.') };
+        if (d.missing.length) return { ok: false, msg: listVars(d.missing, names) + (d.missing.length > 1 ? ' are' : ' is') + ' missing. ' + (field.missHint || 'Every variable that uses or contributes to this quantity needs its own term.') };
+        if (field.kind === 'obj' && proportional(u, c)) return { ok: false, msg: 'Your coefficients are in the right proportions but on the wrong scale. Check the units: ' + (field.scaleHint || 'each coefficient should be the value of ONE unit of that variable.') };
+        if (d.wrong.length > 2) return { ok: false, msg: 'Several coefficients do not match the data. Rebuild it one term at a time: (amount per unit) × (variable). ' + (field.coefHint || '') };
+        if (d.wrong.length) return { ok: false, msg: 'Check the number in front of ' + listVars(d.wrong, names) + '. ' + (field.coefHint || 'It should be the per-unit amount from the matching row of the data.') };
+        if (field.kind === 'con' && !d.relOk) return { ok: false, msg: field.relHint || GENERIC_REL };
+        if (field.kind === 'con' && !d.rhsOk) return { ok: false, msg: 'The variable terms are right. Now check the number that stands on its own. ' + (field.rhsHint || 'It is the limit or requirement stated in the problem.') };
+        return { ok: false, msg: 'Close, but not equivalent to the intended line. Open the guided build to compare.' };
+    }
+
+    /* =====================================================================
+       2. Slide navigation, with a Learn / Practice-only switch
+       ===================================================================== */
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var current = 0;
+    var mode = 'learn';
+    try { mode = localStorage.getItem('optLessonMode') || 'learn'; } catch (e) { /* storage unavailable */ }
+
+    function visible() {
+        return slides.filter(function (s) { return mode === 'learn' || !s.classList.contains('learn-slide'); });
+    }
+    function show(slide) {
+        slides[current].classList.remove('active');
+        current = slides.indexOf(slide);
+        slide.classList.add('active');
+        var vis = visible(), i = vis.indexOf(slide);
+        document.getElementById('current-slide').textContent = i + 1;
+        document.getElementById('total-slides').textContent = vis.length;
+        document.getElementById('progressBar').style.width = ((i + 1) / vis.length * 100) + '%';
+        document.getElementById('prevBtn').disabled = i === 0;
+        document.getElementById('nextBtn').disabled = i === vis.length - 1;
+        updateScore();
+        window.scrollTo(0, 0);
+    }
+    window.changeSlide = function (dir) {
+        var vis = visible(), i = vis.indexOf(slides[current]);
+        if (i === -1) {                                   // current slide was hidden by a mode change
+            i = 0;
+            for (var k = current; k >= 0; k--) { var j = vis.indexOf(slides[k]); if (j !== -1) { i = j; break; } }
+            if (dir < 0) dir = 0;
+        }
+        var target = vis[Math.max(0, Math.min(vis.length - 1, i + dir))];
+        if (target) show(target);
+    };
+    function setMode(m) {
+        mode = m;
+        try { localStorage.setItem('optLessonMode', m); } catch (e) { /* ignore */ }
+        Array.prototype.forEach.call(document.querySelectorAll('.mode-switch button'), function (b) {
+            b.classList.toggle('on', b.getAttribute('data-mode') === m);
+        });
+        var note = document.getElementById('modeNote');
+        if (note) note.innerHTML = m === 'learn'
+            ? 'Each example is taught first: you build the objective and every constraint piece by piece, then write the model yourself.'
+            : 'Guided lessons are hidden. You go straight from each problem to writing the model. You can still open any lesson from the feedback.';
+        if (visible().indexOf(slides[current]) === -1) window.changeSlide(1); else show(slides[current]);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.mode-switch button'), function (b) {
+        b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); });
+    });
+    document.addEventListener('keydown', function (ev) {
+        var tag = (ev.target && ev.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;   // let people move the cursor while typing
+        if (ev.key === 'ArrowLeft') window.changeSlide(-1);
+        if (ev.key === 'ArrowRight') window.changeSlide(1);
+    });
+
+    /* =====================================================================
+       3. Practice slides: checking answers with specific feedback
+       ===================================================================== */
+    var bestCorrect = {};
+    function maxScore() {
+        var n = 0;
+        Object.keys(L.examples).forEach(function (k) { n += Object.keys(L.examples[k].fields).length; });
+        return n * L.pointsPer;
+    }
+    function totalScore() {
+        var n = 0; Object.keys(bestCorrect).forEach(function (k) { n += bestCorrect[k]; });
+        return n * L.pointsPer;
+    }
+    function updateScore() {
+        var t = document.getElementById('totalScore'), m = document.getElementById('maxScore');
+        if (t) t.textContent = totalScore();
+        if (m) m.textContent = maxScore();
+    }
+    function fieldKind(f) {
+        if (f.kind) return f.kind;
+        if (!f.keys) return 'text';
+        var p = parseAnswer(f.keys[0]);
+        return !p.ok ? 'text' : p.rel ? 'con' : 'obj';
+    }
+    Object.keys(L.examples).forEach(function (n) {
+        var ex = L.examples[n];
+        Object.keys(ex.fields).forEach(function (k) {
+            var f = ex.fields[k];
+            f.kind = fieldKind(f);
+            var input = document.getElementById('ex' + n + '_' + k);
+            if (!input) return;
+            var fb = document.createElement('div');
+            fb.className = 'field-fb';
+            fb.id = 'fb' + n + '_' + k;
+            input.parentNode.appendChild(fb);
+        });
+    });
+
+    window.checkAnswers = function (n) {
+        var ex = L.examples[n], keys = Object.keys(ex.fields), correct = 0;
+        keys.forEach(function (k) {
+            var f = ex.fields[k];
+            var input = document.getElementById('ex' + n + '_' + k);
+            var fb = document.getElementById('fb' + n + '_' + k);
+            var res = judge(input.value, f, ex.varNames);
+            input.classList.toggle('correct', res.ok);
+            input.classList.toggle('incorrect', !res.ok);
+            if (res.ok) {
+                correct++;
+                fb.className = 'field-fb good';
+                fb.innerHTML = '✓ Correct';
+            } else {
+                fb.className = 'field-fb bad';
+                fb.innerHTML = '✗ ' + res.msg + ' <button type="button" class="how-btn">Show me how this is built</button>';
+                fb.querySelector('.how-btn').addEventListener('click', function () { goToLearn(n, f.piece || k); });
+            }
+        });
+        bestCorrect[n] = Math.max(bestCorrect[n] || 0, correct);
+        var pts = correct * L.pointsPer;
+        var box = document.getElementById('feedback' + n);
+        if (correct === keys.length) {
+            box.className = 'feedback show success';
+            box.innerHTML = '<strong>Perfect! 🎉</strong> All ' + keys.length + ' lines are correct (' + pts + ' points). Go on to see the full model and its solution.';
+        } else if (correct > 0) {
+            box.className = 'feedback show partial';
+            box.innerHTML = '<strong>Good effort!</strong> ' + correct + ' of ' + keys.length + ' correct (' + pts + ' points). Read the note under each red box, fix it and check again. Your best attempt is the one that counts.';
+        } else {
+            box.className = 'feedback show error';
+            box.innerHTML = '<strong>Not yet.</strong> Read the note under each box, or open the guided build for any line, then try again.';
+        }
+        updateScore();
+    };
+
+    /* =====================================================================
+       4. Guided lessons: build each model one piece at a time
+       ===================================================================== */
+    var state = {};
+    var CIRCLED = ['①', '②', '③', '④', '⑤', '⑥'];
+
+    function learnSlide(n) { return document.querySelector('.learn-slide[data-learn="' + n + '"]'); }
+
+    function goToLearn(n, pieceId) {
+        var ex = L.examples[n], idx = 0;
+        ex.pieces.forEach(function (p, i) { if (p.id === pieceId) idx = i; });
+        state[n].idx = idx;
+        if (mode !== 'learn') setMode('learn');
+        renderPiece(n);
+        show(learnSlide(n));
+    }
+
+    function renderLearn(n) {
+        var slide = learnSlide(n), ex = L.examples[n];
+        state[n] = { idx: 0, done: {}, tries: {} };
+        var recap = slide.previousElementSibling.querySelector('.problem-box');
+        slide.innerHTML =
+            '<h1>Example ' + n + ': Build the Model Step by Step</h1>' +
+            '<span class="learn-badge">🎓 Guided lesson</span>' +
+            (ex.idea ? '<span class="new-idea">New in this example: ' + ex.idea + '</span>' : '') +
+            '<details class="recap"><summary>📋 Show the problem again</summary><div class="recap-body">' + (recap ? recap.innerHTML : '') + '</div></details>' +
+            '<div class="learn-layout"><div class="learn-main"><div class="piece-tabs"></div><div class="piece-card"></div></div>' +
+            '<aside class="model-panel"><h3>Your model so far</h3><div class="mp-sub">Each piece you finish is added here.</div><div class="model-lines"></div></aside></div>';
+        renderPiece(n);
+    }
+
+    function sub(label, body, extraClass) {
+        return '<div class="sub ' + (extraClass || '') + '"><div class="sub-label">' + label + '</div>' + body + '</div>';
+    }
+
+    function buildHtml(b) {
+        var h = '';
+        if (b.lhs !== undefined) {
+            var caps = b.caps || ['', '', ''];
+            h += '<div class="anatomy">';
+            if (b.sense) h += '<div class="an-part sense"><div class="an-math">' + b.sense + '</div><div class="an-cap">' + (b.senseCap || 'the goal') + '</div></div>';
+            h += '<div class="an-part lhs"><div class="an-math">' + b.lhs + '</div><div class="an-cap">' + caps[0] + '</div></div>';
+            if (b.rel) {
+                h += '<div class="an-part rel"><div class="an-math">' + b.rel + '</div><div class="an-cap">' + caps[1] + '</div></div>';
+                h += '<div class="an-part rhs"><div class="an-math">' + b.rhs + '</div><div class="an-cap">' + caps[2] + '</div></div>';
+            }
+            h += '</div>';
+        }
+        if (b.expr) h += '<div class="anatomy"><div class="an-part whole"><div class="an-math">' + b.expr + '</div>' + (b.cap ? '<div class="an-cap">' + b.cap + '</div>' : '') + '</div></div>';
+        if (b.alt) h += '<div class="alt-form">' + b.alt + '</div>';
+        return h;
+    }
+
+    function renderPiece(n) {
+        var slide = learnSlide(n), ex = L.examples[n], st = state[n];
+        var total = ex.pieces.length, isWrap = st.idx >= total;
+
+        // tabs
+        var tabs = slide.querySelector('.piece-tabs');
+        tabs.innerHTML = '';
+        ex.pieces.concat([{ id: '_wrap', tab: ex.plan ? '🧪 Test a plan' : '🏁 Wrap-up' }]).forEach(function (p, i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'piece-tab' + (i === st.idx ? ' current' : '') + (st.done[p.id] ? ' done' : '');
+            b.innerHTML = (st.done[p.id] ? '✓ ' : '') + p.tab;
+            b.addEventListener('click', function () { st.idx = i; renderPiece(n); });
+            tabs.appendChild(b);
+        });
+
+        // model so far
+        var lines = slide.querySelector('.model-lines');
+        lines.innerHTML = ex.pieces.map(function (p) {
+            if (!st.done[p.id]) return '<div class="model-line todo"><span class="ml-tag">' + p.tab + '</span>…</div>';
+            var body = [].concat(p.line).join('<br>');
+            return '<div class="model-line' + (st.fresh === p.id ? ' fresh' : '') + '"><span class="ml-tag">' + p.tab + '</span>' + body + '</div>';
+        }).join('');
+        st.fresh = null;
+
+        var card = slide.querySelector('.piece-card');
+        if (isWrap) { renderWrap(n, card); return; }
+
+        var p = ex.pieces[st.idx], done = !!st.done[p.id], step = 0, html = '';
+        html += '<div class="piece-step">Piece ' + (st.idx + 1) + ' of ' + total + '</div><h2>' + p.title + '</h2>';
+        if (p.read) html += sub(CIRCLED[step++] + ' Read the problem', '<blockquote>' + p.read + '</blockquote>');
+        var think = '<p>' + p.think + '</p>';
+        if (p.rows) {
+            var head = p.rowHead || ['What the problem says', 'Per unit × variable', 'Term'];
+            think += '<table class="term-table"><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' +
+                p.rows.map(function (r) {
+                    return '<tr>' + r.map(function (c, i) { return '<td' + (i === r.length - 1 ? ' class="t"' : '') + '>' + c + '</td>'; }).join('') + '</tr>';
+                }).join('') + '</table>';
+        }
+        if (p.cases) think += '<div class="cases">' + p.cases.map(function (c) { return '<div class="case ' + (c.cls || '') + '">' + c.html + '</div>'; }).join('') + '</div>';
+        html += sub(CIRCLED[step++] + ' Translate it into math', think);
+        html += sub(CIRCLED[step++] + ' Your turn', '<p class="q">' + p.ask.q + '</p><div class="opts"></div><div class="ask-fb"></div>', 'ask');
+        html += sub(CIRCLED[step++] + ' Put it together', buildHtml(p.build), 'build' + (done ? '' : ' locked'));
+        if (p.check) html += sub(CIRCLED[step++] + ' Sanity check', '<p>' + p.check + '</p>', 'check' + (done ? '' : ' locked'));
+        html += '<div class="piece-nav"><button type="button" class="pn-back">← Previous piece</button><button type="button" class="pn-next primary">' +
+            (st.idx === total - 1 ? (ex.plan ? 'Test a plan →' : 'Wrap up →') : 'Next piece →') + '</button></div>';
+        card.innerHTML = html;
+
+        var opts = card.querySelector('.opts'), fb = card.querySelector('.ask-fb');
+        function finish(msg) {
+            st.done[p.id] = true; st.fresh = p.id;
+            renderPiece(n);
+            var again = learnSlide(n).querySelector('.ask-fb');
+            again.className = 'ask-fb good'; again.innerHTML = msg;
+        }
+        p.ask.options.forEach(function (o) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'opt' + (p.ask.mono ? ' mono' : '');
+            b.innerHTML = o.t;
+            if (done) { b.disabled = true; if (o.ok) b.classList.add('right'); }
+            b.addEventListener('click', function () {
+                if (o.ok) { finish('✓ ' + o.why); return; }
+                b.classList.add('wrong'); b.disabled = true;
+                st.tries[p.id] = (st.tries[p.id] || 0) + 1;
+                fb.className = 'ask-fb bad';
+                fb.innerHTML = '✗ ' + o.why + '<br><button type="button" class="link-btn">Show me the answer</button>';
+                fb.querySelector('.link-btn').addEventListener('click', function () {
+                    var right = p.ask.options.filter(function (x) { return x.ok; })[0];
+                    finish('The answer is <b>' + right.t + '</b>. ' + right.why);
+                });
+            });
+            opts.appendChild(b);
+        });
+        var back = card.querySelector('.pn-back'), next = card.querySelector('.pn-next');
+        back.disabled = st.idx === 0;
+        back.addEventListener('click', function () { st.idx--; renderPiece(n); });
+        next.addEventListener('click', function () { st.idx++; renderPiece(n); });
+    }
+
+    function fmt(x) { return (Math.round(x * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+
+    function renderWrap(n, card) {
+        var ex = L.examples[n], st = state[n];
+        var allDone = ex.pieces.every(function (p) { return st.done[p.id]; });
+        var html = '<div class="piece-step">' + (allDone ? 'Model complete' : 'Wrap-up') + '</div>';
+        if (ex.plan) {
+            var P = ex.plan;
+            html += '<h2>Test a plan against your model</h2>' +
+                '<p style="line-height:1.6">A model is a machine for judging plans. Type any plan below: each constraint row tells you whether the plan is allowed, and Z tells you how good it is. The optimal solution is simply the allowed plan with the ' + (P.sense === 'max' ? 'largest' : 'smallest') + ' Z.</p>' +
+                '<div class="plan-inputs">' + P.vars.map(function (v, i) {
+                    return '<label>' + v.label + '<input type="number" min="0" step="' + (v.step || 1) + '" data-i="' + i + '" value="0"></label>';
+                }).join('') + '</div>' +
+                '<table class="plan-table"><thead><tr><th>Constraint</th><th style="text-align:right">Your plan gives</th><th></th><th style="text-align:right">Limit</th><th>Status</th></tr></thead><tbody></tbody></table>' +
+                '<div class="plan-verdict"></div>' +
+                '<div class="plan-actions"><button type="button" class="pl-best">Load the optimal plan</button><button type="button" class="pl-clear">Clear</button></div>';
+        } else {
+            html += '<h2>What to remember</h2>';
+        }
+        if (ex.takeaways) html += sub('Key ideas from this example', '<ul>' + ex.takeaways.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>');
+        html += '<div class="piece-nav"><button type="button" class="pn-back">← Previous piece</button><button type="button" class="pn-next primary">Now write it yourself →</button></div>';
+        card.innerHTML = html;
+        card.querySelector('.pn-back').addEventListener('click', function () { st.idx--; renderPiece(n); });
+        card.querySelector('.pn-next').addEventListener('click', function () { window.changeSlide(1); });
+        if (!ex.plan) return;
+
+        var Pl = ex.plan, inputs = Array.prototype.slice.call(card.querySelectorAll('.plan-inputs input'));
+        function recompute() {
+            var x = inputs.map(function (el) { var v = parseFloat(el.value); return isNaN(v) ? 0 : v; });
+            var broken = [], rows = '';
+            Pl.cons.forEach(function (c) {
+                var lhs, rhs, lhsText, rhsText;
+                if (c.calc) { var r = c.calc(x); lhs = r.lhs; rhs = r.rhs; lhsText = r.lhsText || fmt(lhs); rhsText = r.rhsText || fmt(rhs); }
+                else { lhs = c.coefs.reduce(function (s, k, i) { return s + k * x[i]; }, 0); rhs = c.rhs; lhsText = fmt(lhs); rhsText = fmt(rhs); }
+                var tol = 1e-7 * Math.max(1, Math.abs(rhs));
+                var ok = c.rel === '<=' ? lhs <= rhs + tol : c.rel === '>=' ? lhs >= rhs - tol : Math.abs(lhs - rhs) <= tol;
+                if (!ok) broken.push(c.label);
+                rows += '<tr class="' + (ok ? 'ok' : 'bad') + '"><td>' + c.label + '</td><td class="num">' + lhsText + '</td><td class="num">' +
+                    (c.rel === '<=' ? '≤' : c.rel === '>=' ? '≥' : '=') + '</td><td class="num">' + rhsText + '</td><td class="st">' + (ok ? '✓ satisfied' : '✗ violated') + '</td></tr>';
+            });
+            var domOk = x.every(function (v, i) {
+                var d = Pl.vars[i];
+                return v >= 0 && (!d.int || Math.abs(v - Math.round(v)) < 1e-9) && (d.max === undefined || v <= d.max);
+            });
+            rows += '<tr class="' + (domOk ? 'ok' : 'bad') + '"><td>' + Pl.domain + '</td><td class="num" colspan="3"></td><td class="st">' + (domOk ? '✓ satisfied' : '✗ violated') + '</td></tr>';
+            if (!domOk) broken.push(Pl.domain);
+            card.querySelector('.plan-table tbody').innerHTML = rows;
+            var z = Pl.obj.reduce(function (s, k, i) { return s + k * x[i]; }, 0);
+            var zText = (Pl.pre || '') + fmt(z) + (Pl.post || ''), bestText = (Pl.pre || '') + fmt(Pl.best.z) + (Pl.post || '');
+            var v = card.querySelector('.plan-verdict');
+            if (broken.length) {
+                v.className = 'plan-verdict bad';
+                v.innerHTML = '<b>Not allowed.</b> This plan breaks: ' + broken.join('; ') + '. (Its Z would be ' + zText + ', but an infeasible plan does not count.)';
+            } else if (near(z, Pl.best.z)) {
+                v.className = 'plan-verdict best';
+                v.innerHTML = '<b>Feasible and optimal: Z = ' + zText + '.</b> No allowed plan does better. Look at which rows have no room left: those are the constraints that hold the answer back.';
+            } else {
+                v.className = 'plan-verdict ok';
+                v.innerHTML = '<b>Feasible. Z = ' + zText + '.</b> The best possible is ' + bestText + '. Can you change the plan to get closer without breaking a row?';
+            }
+        }
+        inputs.forEach(function (el) { el.addEventListener('input', recompute); });
+        card.querySelector('.pl-best').addEventListener('click', function () { inputs.forEach(function (el, i) { el.value = Pl.best.x[i]; }); recompute(); });
+        card.querySelector('.pl-clear').addEventListener('click', function () { inputs.forEach(function (el) { el.value = 0; }); recompute(); });
+        recompute();
+    }
+
+    /* =====================================================================
+       5. Warm-up drills on the primer slides
+       ===================================================================== */
+    function renderDrill(el) {
+        var D = L.drills[el.getAttribute('data-drill')], idx = 0, firstTry = 0, missed = false;
+        function draw() {
+            if (idx >= D.items.length) {
+                el.innerHTML = '<h3>' + D.title + '</h3><div class="drill-done">Done: ' + firstTry + ' of ' + D.items.length + ' right on the first try.</div>' +
+                    '<button type="button" class="link-btn">Try again</button>';
+                el.querySelector('.link-btn').addEventListener('click', function () { idx = 0; firstTry = 0; draw(); });
+                return;
+            }
+            var it = D.items[idx];
+            missed = false;
+            el.innerHTML = '<h3>' + D.title + '</h3><div class="drill-count">' + D.intro + ' &nbsp;·&nbsp; ' + (idx + 1) + ' of ' + D.items.length + '</div>' +
+                '<div class="drill-prompt">' + it.prompt + '</div><div class="opts"></div><div class="ask-fb"></div>';
+            var opts = el.querySelector('.opts'), fb = el.querySelector('.ask-fb');
+            it.options.forEach(function (text, i) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.className = 'opt' + (D.mono ? ' mono' : ''); b.innerHTML = text;
+                b.addEventListener('click', function () {
+                    if (i === it.answer) {
+                        if (!missed) firstTry++;
+                        Array.prototype.forEach.call(opts.children, function (c) { c.disabled = true; });
+                        b.classList.add('right');
+                        fb.className = 'ask-fb good';
+                        fb.innerHTML = '✓ ' + it.why + '<br><button type="button" class="link-btn">' + (idx === D.items.length - 1 ? 'Finish' : 'Next one →') + '</button>';
+                        fb.querySelector('.link-btn').addEventListener('click', function () { idx++; draw(); });
+                    } else {
+                        missed = true; b.classList.add('wrong'); b.disabled = true;
+                        fb.className = 'ask-fb bad'; fb.innerHTML = '✗ Not that one. ' + (it.nudge || 'Think about whether the number is a ceiling, a floor or an exact target.');
+                    }
+                });
+                opts.appendChild(b);
+            });
+        }
+        draw();
+    }
+
+    /* ---------- start ---------- */
+    // mix up the answer choices so the right one is not always in the same place
+    Object.keys(L.examples).forEach(function (n) {
+        L.examples[n].pieces.forEach(function (p) {
+            var o = p.ask.options;
+            for (var i = o.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t;
+            }
+        });
+    });
+    Object.keys(L.examples).forEach(function (n) { if (learnSlide(n)) renderLearn(n); });
+    Array.prototype.forEach.call(document.querySelectorAll('.drill[data-drill]'), renderDrill);
+    setMode(mode);
+    show(slides[0]);
+
+    // exposed for testing
+    window.__lesson = { parseAnswer: parseAnswer, judge: judge, state: state };
+})();
+</script>
+</body>
+</html>
